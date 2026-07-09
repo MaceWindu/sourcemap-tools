@@ -1,4 +1,4 @@
-<img src="assets/sourcemap-github-460.png" alt="Source Map Tools logo" width="128" align="right" />
+<img src="https://raw.githubusercontent.com/MaceWindu/sourcemap-tools/master/assets/sourcemap-github-460.png" alt="Source Map Tools logo" width="128" align="right" />
 
 # Source Map Tools [![Build Status](https://img.shields.io/azure-devops/build/macewindu/projects/1/master?label=build%20(master))](https://dev.azure.com/macewindu/projects/_build/latest?definitionId=1&branchName=master) [![NuGet](https://img.shields.io/nuget/v/SourceMapTools.svg)](https://www.nuget.org/packages/SourceMapTools/) [![License](https://img.shields.io/github/license/MaceWindu/sourcemap-tools)](LICENSE.txt)
 
