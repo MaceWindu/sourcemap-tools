@@ -26,6 +26,7 @@
 		<PackageReleaseNotes>https://github.com/MaceWindu/sourcemap-tools/releases/tag/v$(Version)</PackageReleaseNotes>
 		<PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageIcon>icon.png</PackageIcon>
 		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 	</PropertyGroup>
@@ -33,6 +34,7 @@
 	<ItemGroup Label="Nuget">
 		<None Include="../../LICENSE.txt" Pack="true" PackagePath="\" />
 		<None Include="../../README.md" Pack="true" PackagePath="\" />
+		<None Include="../../assets/sourcemap-nuget-128.png" Pack="true" PackagePath="icon.png" />
 	</ItemGroup>
 
 	<ItemGroup>
