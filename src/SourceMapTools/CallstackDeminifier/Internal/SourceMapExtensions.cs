@@ -20,9 +20,9 @@ public static class SourceMapExtensions
 			foreach (var binding in bindings)
 			{
 				var entry = sourceMap.GetMappingEntryForGeneratedSourcePosition(binding.SourcePosition);
-				if (entry != null && entry.Value.OriginalName is not null)
+				if (entry?.OriginalName is { } originalName)
 				{
-					entryNames.Add(entry.Value.OriginalName);
+					entryNames.Add(originalName);
 				}
 			}
 

@@ -150,4 +150,17 @@ public class SourceMapGeneratorUnitTests
 			parsedMappings: parsedMappings,
 			sourcesContent: default);
 	}
+
+	[Test]
+	public void SerializeMapping_NoMappings_RequiredFieldIsWritten()
+	{
+		// Arrange
+		var input = new SourceMap(version: 3, file: null, mappings: null, sources: [], names: [], parsedMappings: [], sourcesContent: null);
+
+		// Act
+		var output = SourceMapGenerator.SerializeMapping(input);
+
+		// Assert
+		Assert.That(/*lang=json,strict*/ output, Is.EqualTo(/*lang=json,strict*/ "{\"version\":3,\"mappings\":\"\",\"sources\":[],\"names\":[]}"));
+	}
 }

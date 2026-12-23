@@ -38,7 +38,7 @@ public readonly record struct NumericMappingEntry(
 		{
 			if (OriginalNameIndex.Value < 0 || OriginalNameIndex.Value >= names.Count)
 			{
-				throw new ArgumentOutOfRangeException(FormattableString.Invariant($"Source map contains original name index (={OriginalNameIndex.Value}) that is outside the range of the provided names array[{names.Count}]"));
+				throw new ArgumentOutOfRangeException(nameof(names), FormattableString.Invariant($"Source map contains original name index (={OriginalNameIndex.Value}) that is outside the range of the provided names array[{names.Count}]"));
 			}
 
 			originalName = names[OriginalNameIndex.Value];
@@ -49,7 +49,7 @@ public readonly record struct NumericMappingEntry(
 		{
 			if (OriginalSourceFileIndex.Value < 0 || OriginalSourceFileIndex.Value >= sources.Count)
 			{
-				throw new ArgumentOutOfRangeException(FormattableString.Invariant($"Source map contains original name index (={OriginalSourceFileIndex.Value}) that is outside the range of the provided names array[{sources.Count}]"));
+				throw new ArgumentOutOfRangeException(nameof(sources), FormattableString.Invariant($"Source map contains original source index (={OriginalSourceFileIndex.Value}) that is outside the range of the provided sources array[{sources.Count}]"));
 			}
 
 			originalFileName = sources[OriginalSourceFileIndex.Value];

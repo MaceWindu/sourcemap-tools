@@ -90,78 +90,37 @@ internal sealed class FunctionFinderVisitor(SourceMap sourceMap) : AstVisitorWit
 	}
 
 	/// <summary>Climbs up a compound expression to collect bindings contributed by the parent node.</summary>
-	private IEnumerable<BindingInformation> GetParentBindings(Node node, Node parent, int parentIndex)
+	private IEnumerable<BindingInformation> GetParentBindings(Node node, Node parent, int parentIndex) => parent switch
 	{
 		// walk another branch of compound expression
-		if (parent is MemberExpression memberExpression)
-		{
-			if (node == memberExpression.Object)
-			{
-				foreach (var parentBinding in GetBindings(parent, parentIndex + 1))
-				{
-					yield return parentBinding;
-				}
-			}
-		}
-		else if (parent is AssignmentPattern assignmentPattern)
-		{
-			if (node == assignmentPattern.Right)
-			{
-				foreach (var parentBinding in GetBindings(assignmentPattern.Left, parentIndex + 1))
-				{
-					yield return parentBinding;
-				}
-			}
-		}
-		else if (parent is AssignmentExpression assignment)
-		{
-			if (node == assignment.Right)
-			{
-				foreach (var parentBinding in GetBindings(assignment.Left, parentIndex + 1))
-				{
-					yield return parentBinding;
-				}
-			}
-		}
-		else if (parent is BinaryExpression binary)
-		{
-			if (node == binary.Right)
-			{
-				foreach (var parentBinding in GetBindings(binary.Left, parentIndex + 1))
-				{
-					yield return parentBinding;
-				}
-			}
-		}
+		MemberExpression member => node == member.Object ? GetBindings(parent, parentIndex + 1) : [],
+		AssignmentPattern pattern => node == pattern.Right ? GetBindings(pattern.Left, parentIndex + 1) : [],
+		AssignmentExpression assignment => node == assignment.Right ? GetBindings(assignment.Left, parentIndex + 1) : [],
+		BinaryExpression binary => node == binary.Right ? GetBindings(binary.Left, parentIndex + 1) : [],
+		// class declaration is a statement, but its name is a part of the method name
+		ClassDeclaration => GetBindingFromNode(parent),
 		// stop parent analysis on statement level
-		else if (parent is Statement)
-		{
-		}
+		Statement => [],
 		// other non-statement (e.g. expression) nodes: climb-up
-		else
-		{
-			foreach (var parentBinding in GetBindings(parent, parentIndex + 1))
-			{
-				yield return parentBinding;
-			}
-		}
-	}
+		_ => GetBindings(parent, parentIndex + 1),
+	};
 
 	private static IEnumerable<BindingInformation> GetBindingFromNode(Node node) => node switch
 	{
 		// function-like node: extract name from its identifier
 		IFunction currentFunction => currentFunction.Id is not null ? GetBindingFromNode(currentFunction.Id) : [],
-		// class expression: extract class name
-		ClassExpression classExpression => classExpression.Id is not null ? GetBindingFromNode(classExpression.Id) : [],
+		// class declaration or expression: extract class name
+		IClass classNode => classNode.Id is not null ? GetBindingFromNode(classNode.Id) : [],
 		// variable declaration: extract variable name
 		VariableDeclarator variableDeclarator => GetBindingFromNode(variableDeclarator.Id),
 		// member expression: extract object+member names
 		MemberExpression member => GetMemberBindings(member),
-		// class method/property: extract its name
-		MethodDefinition method => GetBindingFromNode(method.Key),
+		// class method/field: extract its name
+		ClassProperty classProperty => GetBindingFromNode(classProperty.Key),
 		Property property => GetBindingFromNode(property.Key),
 		// identifier name (target branch for all named objects)
 		Identifier identifier => GetIdentifierBinding(identifier),
+		PrivateIdentifier identifier => [new BindingInformation("#" + identifier.Name, GetSourcePosition(identifier.Location.Start))],
 		// literal-named members, e.g. obj['some-literal-name']
 		Literal literal => [new BindingInformation(literal.Raw, GetSourcePosition(literal.Location.Start))],
 		_ => [],

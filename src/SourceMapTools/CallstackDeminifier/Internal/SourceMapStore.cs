@@ -12,7 +12,17 @@ internal sealed class SourceMapStore : ISourceMapStore
 	public SourceMapStore(ISourceMapProvider sourceMapProvider)
 	{
 		_sourceMapProvider = sourceMapProvider;
-		_sourceMapCache = new KeyValueCache<string, SourceMap>(sourceCodeUrl => SourceMapParser.ParseSourceMap(_sourceMapProvider.GetSourceMapContentsForCallstackUrl(sourceCodeUrl)));
+		_sourceMapCache = new KeyValueCache<string, SourceMap>(LoadSourceMap);
+	}
+
+	private SourceMap? LoadSourceMap(string sourceCodeUrl)
+	{
+		var sourceMap = SourceMapParser.ParseSourceMap(_sourceMapProvider.GetSourceMapContentsForCallstackUrl(sourceCodeUrl));
+
+		// text of the original sources is not needed here, but could take most of the cache memory
+		sourceMap?.SourcesContent = null;
+
+		return sourceMap;
 	}
 
 	/// <summary>

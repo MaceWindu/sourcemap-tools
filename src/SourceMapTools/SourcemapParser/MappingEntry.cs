@@ -35,6 +35,9 @@ public readonly struct MappingEntry(
 	/// <summary>The name of the file that originally contained this code.</summary>
 	public readonly string? OriginalFileName { get; } = originalFileName;
 
+	/// <summary>Is <see langword="false"/> for generated code which has no corresponding original code.</summary>
+	internal bool HasSource => OriginalFileName is not null || OriginalSourcePosition != SourcePosition.NotFound;
+
 	/// <summary>Returns copy of entry with source positions having zero as column number.</summary>
 	/// <returns>Returns copy of current entry.</returns>
 	public MappingEntry CloneWithResetColumnNumber() => new(

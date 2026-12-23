@@ -158,7 +158,8 @@ public class SourceMapUnitTests
 	public void ApplyMap_NoMatchingMappings_ReturnsSameMap()
 	{
 		// Arrange
-		var generated1 = UnitTestUtils.GenerateSourcePosition(lineNumber: 2, colNumber: 2);
+		// child mapping starts after the position it is searched for
+		var generated1 = UnitTestUtils.GenerateSourcePosition(lineNumber: 2, colNumber: 8);
 		var original1 = UnitTestUtils.GenerateSourcePosition(lineNumber: 1, colNumber: 10);
 		var childMapping = UnitTestUtils.GetSimpleEntry(generated1, original1, "sourceTwo.js");
 
@@ -331,4 +332,124 @@ public class SourceMapUnitTests
 			names: names,
 			parsedMappings: parsedMappings ?? [],
 			sourcesContent: sourcesContent);
+
+	[Test]
+	public void GetMappingEntryForGeneratedSourcePosition_NoExactMatch_ReturnNearestPrecedingEntryOnSameLine()
+	{
+		// Arrange
+		var precedingEntry = new MappingEntry(new SourcePosition(10, 13));
+		var sourceMap = CreateSourceMap(parsedMappings: [new(new SourcePosition(10, 2)), precedingEntry, new(new SourcePosition(10, 50))]);
+
+		// Act
+		var result = sourceMap.GetMappingEntryForGeneratedSourcePosition(new SourcePosition(10, 40));
+
+		// Assert
+		Assert.That(result, Is.EqualTo(precedingEntry));
+	}
+
+	[Test]
+	public void GetMappingEntryForGeneratedSourcePosition_OnlyFollowingEntryOnSameLine_ReturnNull()
+	{
+		// Arrange
+		var sourceMap = CreateSourceMap(parsedMappings: [new(new SourcePosition(9, 0)), new(new SourcePosition(10, 13))]);
+
+		// Act
+		var result = sourceMap.GetMappingEntryForGeneratedSourcePosition(new SourcePosition(10, 5));
+
+		// Assert
+		Assert.That(result, Is.Null);
+	}
+
+	[Test]
+	public void ApplyMap_SourcesContent_IsTakenFromBothMaps()
+	{
+		// Arrange
+		var childMap = CreateSourceMap(
+			file: "bundle.js",
+			sources: ["original.js"],
+			parsedMappings: [UnitTestUtils.GetSimpleEntry(new SourcePosition(0, 0), new SourcePosition(5, 5), "original.js")],
+			sourcesContent: ["original"]);
+		var parentMap = CreateSourceMap(
+			sources: ["bundle.js", "other.js"],
+			parsedMappings:
+			[
+				UnitTestUtils.GetSimpleEntry(new SourcePosition(0, 0), new SourcePosition(0, 0), "bundle.js"),
+				UnitTestUtils.GetSimpleEntry(new SourcePosition(1, 0), new SourcePosition(0, 0), "other.js"),
+			],
+			sourcesContent: ["bundle", "other"]);
+
+		// Act
+		var combinedMap = parentMap.ApplySourceMap(childMap);
+
+		// Assert
+		string[] expectedSources = ["original.js", "other.js"];
+		string[] expectedContent = ["original", "other"];
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(combinedMap.Sources, Is.EqualTo(expectedSources));
+			Assert.That(combinedMap.SourcesContent, Is.EqualTo(expectedContent));
+		}
+	}
+
+	[Test]
+	public void ApplyMap_NearestPrecedingMapping_NameIsNotBorrowed()
+	{
+		// Arrange
+		var childMap = CreateSourceMap(
+			file: "bundle.js",
+			sources: ["original.js"],
+			parsedMappings: [new(new SourcePosition(0, 0), new SourcePosition(5, 5), "neighbour", "original.js")]);
+		var parentMap = CreateSourceMap(
+			sources: ["bundle.js"],
+			parsedMappings: [new(new SourcePosition(0, 0), new SourcePosition(0, 20), "own", "bundle.js")]);
+
+		// Act
+		var combinedMap = parentMap.ApplySourceMap(childMap);
+
+		// Assert
+		Assert.That(combinedMap.ParsedMappings, Is.EqualTo(new MappingEntry[] { new(new SourcePosition(0, 0), new SourcePosition(5, 5), "own", "original.js") }));
+	}
+
+	[Test]
+	public void GetMappingEntryForGeneratedSourcePosition_DistantEntry_IsReturnedWithoutName()
+	{
+		// Arrange
+		var sourceMap = CreateSourceMap(parsedMappings: [new(new SourcePosition(0, 7), new SourcePosition(3, 4), "neighbour", "original.js")]);
+
+		// Act
+		var adjacent = sourceMap.GetMappingEntryForGeneratedSourcePosition(new SourcePosition(0, 8));
+		var distant = sourceMap.GetMappingEntryForGeneratedSourcePosition(new SourcePosition(0, 30));
+
+		// Assert
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(adjacent?.OriginalName, Is.EqualTo("neighbour"));
+			Assert.That(distant, Is.EqualTo(new MappingEntry(new SourcePosition(0, 7), new SourcePosition(3, 4), originalName: null, "original.js")));
+		}
+	}
+
+	[Test]
+	public void ApplyMap_IntermediateFileHasNameOfOriginalFile_ItsContentIsNotUsed()
+	{
+		// Arrange
+		var childMap = CreateSourceMap(
+			file: "a.js",
+			sources: ["a.js"],
+			parsedMappings: [UnitTestUtils.GetSimpleEntry(new SourcePosition(0, 0), new SourcePosition(5, 5), "a.js")]);
+		var parentMap = CreateSourceMap(
+			sources: ["a.js"],
+			parsedMappings: [UnitTestUtils.GetSimpleEntry(new SourcePosition(0, 0), new SourcePosition(0, 0), "a.js")],
+			sourcesContent: ["transpiled"]);
+
+		// Act
+		var combinedMap = parentMap.ApplySourceMap(childMap);
+
+		// Assert
+		string[] expectedSources = ["a.js"];
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(combinedMap.Sources, Is.EqualTo(expectedSources));
+			Assert.That(combinedMap.SourcesContent, Is.Null);
+		}
+	}
 }

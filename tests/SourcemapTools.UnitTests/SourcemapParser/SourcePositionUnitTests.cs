@@ -283,4 +283,21 @@ public class SourcePositionUnitTests
 		// Assert
 		Assert.That(result, Is.False);
 	}
+
+	[Test]
+	public void GetHashCode_DifferentPositions_ReturnDifferentValues()
+	{
+		// Arrange
+		SourcePosition[] positions = [new(0, 5), new(5, 0), new(1, 2), new(2, 1)];
+
+		// Act
+		var hashes = new System.Collections.Generic.HashSet<int>();
+		foreach (var position in positions)
+		{
+			hashes.Add(position.GetHashCode());
+		}
+
+		// Assert
+		Assert.That(hashes, Has.Count.EqualTo(positions.Length));
+	}
 }

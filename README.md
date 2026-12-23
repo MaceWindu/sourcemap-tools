@@ -13,7 +13,9 @@ This is a fork of [microsoft/sourcemap-toolkit](https://github.com/microsoft/sou
 
 ## Source Map Parsing
 The `SourcemapTools.dll` provides an API for parsing a source map into an object that is easy to work with and an API for serializing source map object back to json string.
-The source map class has a method `GetMappingEntryForGeneratedSourcePosition`, which can be used to find a source map mapping entry that likely corresponds to a piece of generated code.
+The source map class has a method `GetMappingEntryForGeneratedSourcePosition`, which can be used to find a source map mapping entry that likely corresponds to a piece of generated code: an exact match or the nearest preceding mapping on the same line. A mapping which starts more than one column before the requested position is returned without `OriginalName`, as the name could belong to another symbol.
+
+Parser adds `sourceRoot` to the names of sources (except absolute paths and URLs) and merges sections of [indexed source maps](https://tc39.es/ecma426/#sec-index-source-map) into a single map.
 
 ### Usage
 The top level API for source map parsing is the `SourceMapParser.ParseSourceMap` method. The input is a `Stream` that can be used to access the contents of the source map.

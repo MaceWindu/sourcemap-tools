@@ -40,25 +40,26 @@ public sealed class StackFrameDeminifier(ISourceMapStore sourceMapStore) : IStac
 				new StackFrame(callerSymbolName));
 		}
 
-		if (result.DeminificationError is DeminificationError.None)
+		// code outside of any function still has the original position
+		if (result.DeminificationError is DeminificationError.None or DeminificationError.NoWrappingFunctionFound)
 		{
 			var generatedSourcePositionMappingEntry =
 				sourceMap?.GetMappingEntryForGeneratedSourcePosition(generatedSourcePosition);
 
-			if (generatedSourcePositionMappingEntry == null)
-			{
-				result.DeminificationError = sourceMap is null ? DeminificationError.NoSourceMap : DeminificationError.NoMatchingMappingInSourceMap;
-			}
-			else
+			if (generatedSourcePositionMappingEntry is { HasSource: true } entry)
 			{
 				if (preferSourceMapsSymbols)
 				{
-					result.DeminifiedStackFrame.MethodName = generatedSourcePositionMappingEntry.Value.OriginalName;
+					result.DeminifiedStackFrame.MethodName = entry.OriginalName;
 				}
 
-				result.DeminifiedStackFrame.FilePath = generatedSourcePositionMappingEntry.Value.OriginalFileName;
-				result.DeminifiedStackFrame.SourcePosition = generatedSourcePositionMappingEntry.Value.OriginalSourcePosition;
-				result.DeminifiedSymbolName = generatedSourcePositionMappingEntry.Value.OriginalName;
+				result.DeminifiedStackFrame.FilePath = entry.OriginalFileName;
+				result.DeminifiedStackFrame.SourcePosition = entry.OriginalSourcePosition;
+				result.DeminifiedSymbolName = entry.OriginalName;
+			}
+			else if (result.DeminificationError is DeminificationError.None)
+			{
+				result.DeminificationError = sourceMap is null ? DeminificationError.NoSourceMap : DeminificationError.NoMatchingMappingInSourceMap;
 			}
 		}
 

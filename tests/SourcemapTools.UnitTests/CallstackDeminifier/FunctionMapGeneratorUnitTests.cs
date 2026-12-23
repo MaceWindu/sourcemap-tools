@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using NUnit.Framework;
 using SourcemapToolkit.SourcemapParser;
 using SourcemapToolkit.SourcemapParser.UnitTests;
@@ -421,4 +422,22 @@ public class FunctionMapGeneratorUnitTests
 			default /* names */,
 			[] /* parsedMappings */,
 			default /* sourcesContent */);
+
+	[TestCase("import a from 'b';export function foo(){a();}", "foo")]
+	[TestCase("class Foo{bar(){baz();}}", "Foo.bar")]
+	[TestCase("class Foo{bar=()=>{baz();}}", "Foo.bar")]
+	[TestCase("class Foo{#bar(){baz();}}", "Foo.#bar")]
+	[TestCase("var Foo=class{static #bar=()=>baz()}", "Foo.#bar")]
+	public void ParseSourceCode_ModernSyntax_FunctionMapEntryGenerated(string sourceCode, string expectedName)
+	{
+		// Arrange
+		using var stream = UnitTestUtils.StreamFromString(sourceCode);
+
+		// Act
+		var functionMap = FunctionMapGenerator.ParseSourceCode(stream, CreateSourceMapMock());
+
+		// Assert
+		string[] expectedNames = ["." + expectedName];
+		Assert.That(functionMap.Select(entry => string.Concat(entry.Bindings.Select(binding => "." + binding.Name))), Is.EqualTo(expectedNames));
+	}
 }

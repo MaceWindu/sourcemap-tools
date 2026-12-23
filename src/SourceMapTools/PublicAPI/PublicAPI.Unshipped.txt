@@ -1,2 +1,5 @@
 ﻿#nullable enable
-*REMOVED*SourcemapToolkit.CallstackDeminifier.StackTraceDeminifierFactory.StackTraceDeminifierFactory() -> void
+*REMOVED*SourcemapToolkit.SourcemapParser.SourceMap.SourceMap(int version, string? file, string? mappings, System.Collections.Generic.IReadOnlyList<string!>? sources, System.Collections.Generic.IReadOnlyList<string!>? names, System.Collections.Generic.IReadOnlyList<SourcemapToolkit.SourcemapParser.MappingEntry>! parsedMappings, System.Collections.Generic.IReadOnlyList<string!>? sourcesContent) -> void
+*REMOVED*SourcemapToolkit.SourcemapParser.SourceMap.SourcesContent.get -> System.Collections.Generic.IReadOnlyList<string!>?
+SourcemapToolkit.SourcemapParser.SourceMap.SourceMap(int version, string? file, string? mappings, System.Collections.Generic.IReadOnlyList<string!>? sources, System.Collections.Generic.IReadOnlyList<string!>? names, System.Collections.Generic.IReadOnlyList<SourcemapToolkit.SourcemapParser.MappingEntry>! parsedMappings, System.Collections.Generic.IReadOnlyList<string?>? sourcesContent) -> void
+SourcemapToolkit.SourcemapParser.SourceMap.SourcesContent.get -> System.Collections.Generic.IReadOnlyList<string?>?

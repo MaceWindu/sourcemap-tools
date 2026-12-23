@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using SourcemapToolkit.SourcemapParser;
 
 namespace SourcemapTools.SourcemapParser.Internal;
@@ -6,6 +7,9 @@ namespace SourcemapTools.SourcemapParser.Internal;
 /// <summary>Class to track the internal state during source map serialize.</summary>
 public sealed class MappingGenerateState(IReadOnlyList<string> names, IReadOnlyList<string> sources)
 {
+	private Dictionary<string, int>? _nameIndexes;
+	private Dictionary<string, int>? _sourceIndexes;
+
 	/// <summary>Last location of the code in the transformed code.</summary>
 	internal SourcePosition LastGeneratedPosition { get; private set; }
 
@@ -23,6 +27,30 @@ public sealed class MappingGenerateState(IReadOnlyList<string> names, IReadOnlyL
 
 	/// <summary>Index of last symbol name.</summary>
 	internal int LastNameIndex { get; set; }
+
+	/// <summary>Returns index of symbol name or -1 for unknown name.</summary>
+	internal int GetNameIndex(string name) => GetIndex(_nameIndexes ??= CreateIndexes(Names), name);
+
+	/// <summary>Returns index of file source or -1 for unknown source.</summary>
+	internal int GetSourceIndex(string source) => GetIndex(_sourceIndexes ??= CreateIndexes(Sources), source);
+
+	private static int GetIndex(Dictionary<string, int> indexes, string value) => indexes.TryGetValue(value, out var index) ? index : -1;
+
+	private static Dictionary<string, int> CreateIndexes(IReadOnlyList<string> values)
+	{
+		var indexes = new Dictionary<string, int>(values.Count, StringComparer.Ordinal);
+
+		// go backward to keep the first index for duplicate values
+		for (var i = values.Count - 1; i >= 0; i--)
+		{
+			if (values[i] is not null)
+			{
+				indexes[values[i]] = i;
+			}
+		}
+
+		return indexes;
+	}
 
 	/// <summary>Whether this is the first segment in current line.</summary>
 	public bool IsFirstSegment { get; set; } = true;
