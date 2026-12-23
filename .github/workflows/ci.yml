@@ -64,6 +64,13 @@ jobs:
       - name: Test
         run: dotnet test --solution SourcemapTools.slnx -c Release --no-build --report-trx --results-directory "${{ github.workspace }}/TestResults"
 
+      # trimming and AOT warnings are errors, so they fail this step
+      - name: Test NativeAOT
+        shell: bash
+        run: |
+          dotnet publish tests/SourcemapTools.AotSmokeTest/SourcemapTools.AotSmokeTest.csproj -c Release -o aot
+          ./aot/SourcemapTools.AotSmokeTest
+
       - name: Upload test results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

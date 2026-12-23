@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Globalization;
 using System.Runtime.Serialization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using SourcemapTools.SourcemapParser.Internal;
 
 namespace SourcemapToolkit.SourcemapParser;
@@ -16,6 +18,7 @@ public static class SourceMapGenerator
 		DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
 		RespectNullableAnnotations = true,
 		RespectRequiredConstructorParameters = true,
+		TypeInfoResolver = SourceMapJsonContext.Default,
 	};
 
 	/// <summary>Convenience wrapper around SerializeMapping, but returns a base 64 encoded string instead.</summary>
@@ -59,7 +62,27 @@ public static class SourceMapGenerator
 			[],
 			sourceMap.SourcesContent);
 
-		return JsonSerializer.Serialize(mapToSerialize, jsonSerializerSettings ?? _defaultSerializerOptions);
+		return JsonSerializer.Serialize(mapToSerialize, GetSourceMapTypeInfo(jsonSerializerSettings));
+	}
+
+	private static JsonTypeInfo<SourceMap> GetSourceMapTypeInfo(JsonSerializerOptions? options)
+	{
+		if (options is null)
+		{
+			options = _defaultSerializerOptions;
+		}
+		else
+		{
+			// options created by the user usually don't have metadata for our type; copies share cached metadata, so it is not expensive
+			options = new JsonSerializerOptions(options)
+			{
+				TypeInfoResolver = options.TypeInfoResolver is null
+					? SourceMapJsonContext.Default
+					: JsonTypeInfoResolver.Combine(options.TypeInfoResolver, SourceMapJsonContext.Default),
+			};
+		}
+
+		return (JsonTypeInfo<SourceMap>)options.GetTypeInfo(typeof(SourceMap));
 	}
 
 	/// <summary>Convert each mapping entry to VLQ encoded segments.</summary>
@@ -70,7 +93,7 @@ public static class SourceMapGenerator
 
 		if (state.LastGeneratedPosition.Line > entry.GeneratedSourcePosition.Line)
 		{
-			throw new InvalidOperationException(FormattableString.Invariant($"Invalid sourcemap detected. Please check the line {entry.GeneratedSourcePosition.Line}"));
+			throw new InvalidOperationException("Invalid sourcemap detected. Please check the line " + entry.GeneratedSourcePosition.Line.ToString(CultureInfo.InvariantCulture));
 		}
 
 		// Each line of generated code is separated using semicolons

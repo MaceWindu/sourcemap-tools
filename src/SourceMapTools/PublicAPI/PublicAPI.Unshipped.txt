@@ -1,4 +1,6 @@
 ﻿#nullable enable
+*REMOVED*override SourcemapToolkit.SourcemapParser.SourcePosition.Equals(object! obj) -> bool
+override SourcemapToolkit.SourcemapParser.SourcePosition.Equals(object? obj) -> bool
 *REMOVED*SourcemapToolkit.SourcemapParser.SourceMap.SourceMap(int version, string? file, string? mappings, System.Collections.Generic.IReadOnlyList<string!>? sources, System.Collections.Generic.IReadOnlyList<string!>? names, System.Collections.Generic.IReadOnlyList<SourcemapToolkit.SourcemapParser.MappingEntry>! parsedMappings, System.Collections.Generic.IReadOnlyList<string!>? sourcesContent) -> void
 *REMOVED*SourcemapToolkit.SourcemapParser.SourceMap.SourcesContent.get -> System.Collections.Generic.IReadOnlyList<string!>?
 SourcemapToolkit.SourcemapParser.SourceMap.SourceMap(int version, string? file, string? mappings, System.Collections.Generic.IReadOnlyList<string!>? sources, System.Collections.Generic.IReadOnlyList<string!>? names, System.Collections.Generic.IReadOnlyList<SourcemapToolkit.SourcemapParser.MappingEntry>! parsedMappings, System.Collections.Generic.IReadOnlyList<string?>? sourcesContent) -> void

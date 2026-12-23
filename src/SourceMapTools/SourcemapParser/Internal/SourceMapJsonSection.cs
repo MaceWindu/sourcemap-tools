@@ -17,6 +17,6 @@ internal sealed class SourceMapJsonSection
 
 	[StructLayout(LayoutKind.Auto)]
 	internal readonly record struct SectionOffset(
-		[property: JsonPropertyName("line")] int Line,
-		[property: JsonPropertyName("column")] int Column);
+		[property: JsonPropertyName("line")] int Line = 0,
+		[property: JsonPropertyName("column")] int Column = 0);
 }

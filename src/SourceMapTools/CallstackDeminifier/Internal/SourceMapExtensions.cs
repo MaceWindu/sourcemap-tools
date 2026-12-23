@@ -47,7 +47,9 @@ public static class SourceMapExtensions
 
 			if (entryNames.Count > 0)
 			{
+#pragma warning disable MA0089 // netstandard2.0 has no overload with char
 				return string.Join(".", entryNames);
+#pragma warning restore MA0089
 			}
 		}
 

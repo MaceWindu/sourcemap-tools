@@ -12,13 +12,13 @@ C# library (`SourceMapTools` NuGet package) for parsing JavaScript source maps a
 - Test (all frameworks): `dotnet test SourcemapTools.slnx`
 - Run a single test: `dotnet test --filter "FullyQualifiedName~SourceMapParserUnitTests"` (or `~MethodName`)
 - Pack: `dotnet pack src/SourceMapTools/SourcemapTools.csproj -c Release -o .build/nuget`
-- The library targets `netstandard2.0`; tests run on `net47;net10.0;net11.0` (`net47` on Windows only).
+- The library targets `netstandard2.0` and `net10.0`; tests run on `net47;net10.0;net11.0` (`net47` on Windows only).
 
 `global.json` pins the .NET 11 SDK (`rollForward: latestFeature`) and selects the **Microsoft.Testing.Platform** test runner — `dotnet test` drives MTP, not VSTest, so the test project is `OutputType=Exe` with `EnableNUnitRunner`. The solution is the XML-based `.slnx` format (no `.sln`).
 
 Warnings are errors (`TreatWarningsAsErrors`, `WarningLevel 999`, `AnalysisLevel preview-All`, code style enforced in build). The full AsyncFixer and Meziantou.Analyzer rule sets are enabled as errors in `.editorconfig`; a handful are turned off there with inline rationale (e.g. MA0104 — `StackFrame` shadows `System.Diagnostics.StackFrame`; MA0181 — necessary Acornima cast). `tests/.editorconfig` relaxes test-only rules. Expect builds to fail on analyzer/style violations, not just compile errors. XML doc comments are required on public members (`GenerateDocumentationFile`).
 
-The library targets only `netstandard2.0`, so modern BCL APIs are filled in by **Meziantou.Polyfill** (not PolySharp). The set of generated polyfills is an explicit allow-list (`MeziantouPolyfill_IncludedPolyfills`) in `src/SourceMapTools/SourcemapTools.csproj` — when you use a newer API and the ns2.0 build fails with a missing type/member, add its `T:`/`M:` id there.
+The library targets `netstandard2.0` and `net10.0`. The second target exists for NativeAOT and trimming (`IsAotCompatible`): don't use reflection, and add new JSON types to `Internal/SourceMapJsonContext`. `tests/SourcemapTools.AotSmokeTest` is compiled with NativeAOT and executed by CI; doing it locally needs the C++ build tools. The same code must compile for both targets, so for `netstandard2.0` modern BCL APIs are filled in by **Meziantou.Polyfill** (not PolySharp). The set of generated polyfills is an explicit allow-list (`MeziantouPolyfill_IncludedPolyfills`) in `src/SourceMapTools/SourcemapTools.csproj` — when you use a newer API and the ns2.0 build fails with a missing type/member, add its `T:`/`M:` id there.
 
 The assembly is strong-name signed; `SourceMapTools.snk` must be present at repo root or builds fail.
 

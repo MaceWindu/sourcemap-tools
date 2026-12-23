@@ -4,7 +4,9 @@ using System.Collections.Concurrent;
 namespace SourcemapTools.CallstackDeminifier.Internal;
 
 /// <summary>Internal API.</summary>
-public sealed class KeyValueCache<TKey, TValue>(Func<TKey, TValue?> valueGetter) where TValue : class
+public sealed class KeyValueCache<TKey, TValue>(Func<TKey, TValue?> valueGetter)
+	where TKey : notnull
+	where TValue : class
 {
 	private readonly ConcurrentDictionary<TKey, TValue?> _cache = new();
 	private readonly Func<TKey, TValue?> _valueGetter = valueGetter;

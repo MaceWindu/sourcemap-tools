@@ -23,7 +23,7 @@ public static class SourceMapParser
 
 		using (sourceMapStream)
 		{
-			var json = JsonSerializer.Deserialize<SourceMapJson>(sourceMapStream);
+			var json = JsonSerializer.Deserialize(sourceMapStream, SourceMapJsonContext.Default.SourceMapJson);
 
 			return json is null ? null : CreateSourceMap(json);
 		}
