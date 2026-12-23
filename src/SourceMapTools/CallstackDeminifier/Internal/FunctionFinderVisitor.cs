@@ -116,6 +116,7 @@ internal sealed class FunctionFinderVisitor(SourceMap sourceMap) : AstVisitorWit
 		// member expression: extract object+member names
 		MemberExpression member => GetMemberBindings(member),
 		// class method/field: extract its name
+		ClassProperty { Computed: false, Key: Identifier or PrivateIdentifier } classMember => GetBindingFromNode(classMember.Key).Select(static binding => binding with { IsClassMember = true }),
 		ClassProperty classProperty => GetBindingFromNode(classProperty.Key),
 		Property property => GetBindingFromNode(property.Key),
 		// identifier name (target branch for all named objects)

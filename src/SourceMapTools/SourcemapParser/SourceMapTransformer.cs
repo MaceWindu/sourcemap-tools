@@ -48,7 +48,7 @@ public static class SourceMapTransformer
 			mappingEntries ?? [],
 			sourceMap.SourcesContent)
 		{
-			SourceRoot = sourceMap.SourceRoot,
+			SourceRoots = sourceMap.SourceRoots,
 		};
 	}
 }

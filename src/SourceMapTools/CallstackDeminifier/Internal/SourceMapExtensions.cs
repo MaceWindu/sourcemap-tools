@@ -24,6 +24,11 @@ public static class SourceMapExtensions
 				{
 					entryNames.Add(originalName);
 				}
+				else if (binding.IsClassMember && entryNames.Count > 0)
+				{
+					// name of the class alone would hide the name of its member
+					entryNames.Add(binding.Name);
+				}
 			}
 
 			// // The object name already contains the method name, so do not append it

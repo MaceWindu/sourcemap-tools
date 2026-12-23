@@ -42,7 +42,7 @@ public readonly struct MappingEntry(
 	/// <returns>Returns copy of current entry.</returns>
 	public MappingEntry CloneWithResetColumnNumber() => new(
 		new SourcePosition(GeneratedSourcePosition.Line, 0),
-		new SourcePosition(OriginalSourcePosition.Line, 0),
+		OriginalSourcePosition == SourcePosition.NotFound ? SourcePosition.NotFound : new SourcePosition(OriginalSourcePosition.Line, 0),
 		OriginalName,
 		OriginalFileName);
 

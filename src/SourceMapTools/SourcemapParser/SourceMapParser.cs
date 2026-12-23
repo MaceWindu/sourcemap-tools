@@ -49,7 +49,7 @@ public static class SourceMapParser
 			EnsureSorted(MappingsListParser.ParseMappings(json.Mappings ?? string.Empty, json.Names ?? [], sources ?? [])),
 			json.SourcesContent)
 		{
-			SourceRoot = sourceRoot,
+			SourceRoots = sourceRoot is null or "" ? [] : [sourceRoot],
 		};
 	}
 
@@ -113,11 +113,16 @@ public static class SourceMapParser
 		var names = new List<string>();
 		var knownNames = new HashSet<string>(StringComparer.Ordinal);
 		var mappings = new List<MappingEntry>();
+		var sourceRoots = new HashSet<string>(StringComparer.Ordinal);
 
 		foreach (var section in sections)
 		{
+			var sectionStart = new SourcePosition(section.Offset.Line, section.Offset.Column);
+
 			if (section.Map is null)
 			{
+				// there is no information about this code, but it doesn't belong to the previous section
+				AddSectionMappings(mappings, sectionStart, []);
 				continue;
 			}
 
@@ -143,8 +148,9 @@ public static class SourceMapParser
 			}
 
 			names.AddRange((map.Names ?? []).Where(knownNames.Add));
+			sourceRoots.UnionWith(map.SourceRoots);
 
-			AddSectionMappings(mappings, new SourcePosition(section.Offset.Line, section.Offset.Column), map.ParsedMappings ?? []);
+			AddSectionMappings(mappings, sectionStart, map.ParsedMappings ?? []);
 		}
 
 		return new SourceMap(
@@ -154,7 +160,10 @@ public static class SourceMapParser
 			sources,
 			names,
 			EnsureSorted(mappings),
-			sourcesContent.Exists(static content => content is not null) ? sourcesContent : null);
+			sourcesContent.Exists(static content => content is not null) ? sourcesContent : null)
+		{
+			SourceRoots = [.. sourceRoots],
+		};
 	}
 
 	private static void AddSectionMappings(List<MappingEntry> mappings, SourcePosition sectionStart, IReadOnlyList<MappingEntry> sectionMappings)

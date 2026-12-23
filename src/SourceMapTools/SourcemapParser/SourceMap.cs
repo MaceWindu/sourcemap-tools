@@ -42,8 +42,8 @@ public class SourceMap
 	[JsonPropertyName("sourcesContent")]
 	public IReadOnlyList<string?>? SourcesContent { get; set; }
 
-	/// <summary>Prefix, which was added by the parser to relative names in <see cref="Sources"/>.</summary>
-	internal string? SourceRoot { get; init; }
+	/// <summary>Prefixes, which were added by the parser to relative names in <see cref="Sources"/>. Merged and combined maps could have several.</summary>
+	internal IReadOnlyList<string> SourceRoots { get; init; } = [];
 
 	/// <summary>Json deserialization constructor.</summary>
 	public SourceMap()
@@ -74,7 +74,7 @@ public class SourceMap
 
 	/// <summary>Creates copy fo source map.</summary>
 	/// <returns>Returns copy of current source map object.</returns>
-	public SourceMap Clone() => new(Version, File, Mappings, Sources, Names, ParsedMappings ?? [], SourcesContent) { SourceRoot = SourceRoot };
+	public SourceMap Clone() => new(Version, File, Mappings, Sources, Names, ParsedMappings ?? [], SourcesContent) { SourceRoots = SourceRoots };
 
 	/// <summary>
 	/// Applies the mappings of a sub source map to the current source map
@@ -99,11 +99,7 @@ public class SourceMap
 			sourceFile = submap.File;
 		}
 
-		// caller and submap don't know about the prefix
-		if (SourceRoot is not null && Sources?.Contains(sourceFile, StringComparer.Ordinal) is not true)
-		{
-			sourceFile = SourceRoot + sourceFile;
-		}
+		sourceFile = AddSourceRoot(sourceFile);
 
 		var sources = new HashSet<string>(StringComparer.Ordinal);
 		var names = new HashSet<string>(StringComparer.Ordinal);
@@ -118,8 +114,27 @@ public class SourceMap
 			parsedMappings ?? [],
 			MergeSourcesContent(submap, sourceFile, sources))
 		{
-			SourceRoot = SourceRoot,
+			SourceRoots = [.. SourceRoots.Union(submap.SourceRoots, StringComparer.Ordinal)],
 		};
+	}
+
+	// caller and submap don't know about the prefix, added by the parser
+	private string AddSourceRoot(string sourceFile)
+	{
+		if (Sources is null || Sources.Contains(sourceFile, StringComparer.Ordinal))
+		{
+			return sourceFile;
+		}
+
+		foreach (var sourceRoot in SourceRoots)
+		{
+			if (Sources.Contains(sourceRoot + sourceFile, StringComparer.Ordinal))
+			{
+				return sourceRoot + sourceFile;
+			}
+		}
+
+		return sourceFile;
 	}
 
 	// collect content for sources of the combined map

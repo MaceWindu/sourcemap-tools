@@ -29,12 +29,26 @@ public sealed class MappingGenerateState(IReadOnlyList<string> names, IReadOnlyL
 	internal int LastNameIndex { get; set; }
 
 	/// <summary>Returns index of symbol name or -1 for unknown name.</summary>
-	internal int GetNameIndex(string name) => GetIndex(_nameIndexes ??= CreateIndexes(Names), name);
+	internal int GetNameIndex(string name) => GetIndex(ref _nameIndexes, Names, name);
 
 	/// <summary>Returns index of file source or -1 for unknown source.</summary>
-	internal int GetSourceIndex(string source) => GetIndex(_sourceIndexes ??= CreateIndexes(Sources), source);
+	internal int GetSourceIndex(string source) => GetIndex(ref _sourceIndexes, Sources, source);
 
-	private static int GetIndex(Dictionary<string, int> indexes, string value) => indexes.TryGetValue(value, out var index) ? index : -1;
+	private static int GetIndex(ref Dictionary<string, int>? indexes, IReadOnlyList<string> values, string value)
+	{
+		if (indexes is not null
+			&& indexes.TryGetValue(value, out var index)
+			&& index < values.Count
+			&& string.Equals(values[index], value, StringComparison.Ordinal))
+		{
+			return index;
+		}
+
+		// first call, or the caller has changed the list since the last one
+		indexes = CreateIndexes(values);
+
+		return indexes.TryGetValue(value, out index) ? index : -1;
+	}
 
 	private static Dictionary<string, int> CreateIndexes(IReadOnlyList<string> values)
 	{
