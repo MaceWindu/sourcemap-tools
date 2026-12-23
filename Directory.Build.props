@@ -1,7 +1,7 @@
 ﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 	<PropertyGroup>
 		<!--single source of the package and assembly version; CI adds a suffix to non-release builds-->
-		<VersionPrefix>5.0.0</VersionPrefix>
+		<VersionPrefix>5.0.1</VersionPrefix>
 		<!--SDK sets it too late for the properties of the project file, which use it-->
 		<Version>$(VersionPrefix)</Version>
 		<Version Condition="'$(VersionSuffix)' != ''">$(VersionPrefix)-$(VersionSuffix)</Version>
