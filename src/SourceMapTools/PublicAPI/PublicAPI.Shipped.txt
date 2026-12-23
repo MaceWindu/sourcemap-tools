@@ -5,7 +5,7 @@ override SourcemapToolkit.CallstackDeminifier.DeminifyStackTraceResult.ToString(
 override SourcemapToolkit.CallstackDeminifier.StackFrame.ToString() -> string!
 override SourcemapToolkit.SourcemapParser.MappingEntry.Equals(object? obj) -> bool
 override SourcemapToolkit.SourcemapParser.MappingEntry.GetHashCode() -> int
-override SourcemapToolkit.SourcemapParser.SourcePosition.Equals(object! obj) -> bool
+override SourcemapToolkit.SourcemapParser.SourcePosition.Equals(object? obj) -> bool
 override SourcemapToolkit.SourcemapParser.SourcePosition.GetHashCode() -> int
 override SourcemapTools.CallstackDeminifier.Internal.BindingInformation.GetHashCode() -> int
 override SourcemapTools.CallstackDeminifier.Internal.FunctionMapEntry.Equals(object? obj) -> bool
@@ -79,10 +79,10 @@ SourcemapToolkit.SourcemapParser.SourceMap.Names.set -> void
 SourcemapToolkit.SourcemapParser.SourceMap.ParsedMappings.get -> System.Collections.Generic.IReadOnlyList<SourcemapToolkit.SourcemapParser.MappingEntry>?
 SourcemapToolkit.SourcemapParser.SourceMap.ParsedMappings.set -> void
 SourcemapToolkit.SourcemapParser.SourceMap.SourceMap() -> void
-SourcemapToolkit.SourcemapParser.SourceMap.SourceMap(int version, string? file, string? mappings, System.Collections.Generic.IReadOnlyList<string!>? sources, System.Collections.Generic.IReadOnlyList<string!>? names, System.Collections.Generic.IReadOnlyList<SourcemapToolkit.SourcemapParser.MappingEntry>! parsedMappings, System.Collections.Generic.IReadOnlyList<string!>? sourcesContent) -> void
+SourcemapToolkit.SourcemapParser.SourceMap.SourceMap(int version, string? file, string? mappings, System.Collections.Generic.IReadOnlyList<string!>? sources, System.Collections.Generic.IReadOnlyList<string!>? names, System.Collections.Generic.IReadOnlyList<SourcemapToolkit.SourcemapParser.MappingEntry>! parsedMappings, System.Collections.Generic.IReadOnlyList<string?>? sourcesContent) -> void
 SourcemapToolkit.SourcemapParser.SourceMap.Sources.get -> System.Collections.Generic.IReadOnlyList<string!>?
 SourcemapToolkit.SourcemapParser.SourceMap.Sources.set -> void
-SourcemapToolkit.SourcemapParser.SourceMap.SourcesContent.get -> System.Collections.Generic.IReadOnlyList<string!>?
+SourcemapToolkit.SourcemapParser.SourceMap.SourcesContent.get -> System.Collections.Generic.IReadOnlyList<string?>?
 SourcemapToolkit.SourcemapParser.SourceMap.SourcesContent.set -> void
 SourcemapToolkit.SourcemapParser.SourceMap.Version.get -> int
 SourcemapToolkit.SourcemapParser.SourceMap.Version.set -> void
