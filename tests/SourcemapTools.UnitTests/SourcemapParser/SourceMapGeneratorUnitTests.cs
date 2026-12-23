@@ -174,10 +174,11 @@ public class SourceMapGeneratorUnitTests
 		var result = new StringBuilder();
 
 		// Act
-		for (var i = 0; i < 2; i++)
+		string[] suffixes = ["0", "1"];
+		for (var i = 0; i < suffixes.Length; i++)
 		{
-			names.Add("name" + i);
-			sources.Add("source" + i);
+			names.Add("name" + suffixes[i]);
+			sources.Add("source" + suffixes[i]);
 			SourceMapGenerator.SerializeMappingEntry(new MappingEntry(new SourcePosition(0, i), new SourcePosition(0, 0), names[i], sources[i]), state, result);
 		}
 
