@@ -10,9 +10,7 @@ namespace SourcemapToolkit.SourcemapParser;
 [StructLayout(LayoutKind.Auto)]
 public readonly struct SourcePosition(int line, int column) : IComparable<SourcePosition>, IEquatable<SourcePosition>
 {
-	/// <summary>
-	/// Unresolved stack frame position token.
-	/// </summary>
+	/// <summary>Unresolved stack frame position token.</summary>
 	public static readonly SourcePosition NotFound = new(-1, -1);
 
 	/// <summary>Zero-based position line number.</summary>

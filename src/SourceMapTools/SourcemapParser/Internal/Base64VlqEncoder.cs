@@ -27,10 +27,7 @@ public static class Base64VlqEncoder
 	/// <summary>Internal API.</summary>
 	public static void Encode(StringBuilder output, int value)
 	{
-		if (output is null)
-		{
-			throw new ArgumentNullException(nameof(output));
-		}
+		ArgumentNullException.ThrowIfNull(output);
 
 		var vlq = ToVlqSigned(value);
 

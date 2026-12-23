@@ -9,11 +9,9 @@ namespace SourcemapToolkit.SourcemapParser;
 // :-/ unsealed just for test mocks to work
 public class SourceMap
 {
-	/// <summary>
-	///  Cache the comparer to save the allocation.
-	/// </summary>
+	/// <summary>Cache the comparer to save the allocation.</summary>
 	[JsonIgnore]
-	private static readonly Comparer<MappingEntry> _comparer = Comparer<MappingEntry>.Create((a, b) => a.GeneratedSourcePosition.CompareTo(b.GeneratedSourcePosition));
+	private static readonly Comparer<MappingEntry> _comparer = Comparer<MappingEntry>.Create(static (a, b) => a.GeneratedSourcePosition.CompareTo(b.GeneratedSourcePosition));
 
 	/// <summary>The version of the source map specification being used.</summary>
 	[JsonPropertyName("version")]
@@ -84,10 +82,7 @@ public class SourceMap
 	/// </summary>
 	public SourceMap ApplySourceMap(SourceMap submap, string? sourceFile = null)
 	{
-		if (submap is null)
-		{
-			throw new ArgumentNullException(nameof(submap));
-		}
+		ArgumentNullException.ThrowIfNull(submap);
 
 		if (sourceFile is null)
 		{

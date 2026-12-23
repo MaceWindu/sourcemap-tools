@@ -10,14 +10,8 @@ public static class SourceMapExtensions
 	/// <summary>Gets the original name corresponding to a function based on the information provided in the source map.</summary>
 	public static string? GetDeminifiedMethodName(this SourceMap sourceMap, IReadOnlyList<BindingInformation> bindings)
 	{
-		if (sourceMap is null)
-		{
-			throw new ArgumentNullException(nameof(sourceMap));
-		}
-		if (bindings is null)
-		{
-			throw new ArgumentNullException(nameof(bindings));
-		}
+		ArgumentNullException.ThrowIfNull(sourceMap);
+		ArgumentNullException.ThrowIfNull(bindings);
 
 		if (bindings.Count > 0)
 		{

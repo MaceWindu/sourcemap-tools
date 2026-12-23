@@ -9,10 +9,7 @@ public static class IReadOnlyListExtensions
 	/// <summary>Internal API.</summary>
 	public static int IndexOf<T>(this IReadOnlyList<T> input, T value)
 	{
-		if (input is null)
-		{
-			throw new ArgumentNullException(nameof(input));
-		}
+		ArgumentNullException.ThrowIfNull(input);
 
 		var equalityComparer = EqualityComparer<T>.Default;
 		for (var i = 0; i < input.Count; i++)
@@ -29,14 +26,8 @@ public static class IReadOnlyListExtensions
 	/// <summary>Copied from: https://referencesource.microsoft.com/#mscorlib/system/collections/generic/arraysorthelper.cs,63a9955a91f2b37b.</summary>
 	public static int BinarySearch<T>(this IReadOnlyList<T> input, T item, IComparer<T> comparer)
 	{
-		if (input is null)
-		{
-			throw new ArgumentNullException(nameof(input));
-		}
-		if (comparer is null)
-		{
-			throw new ArgumentNullException(nameof(comparer));
-		}
+		ArgumentNullException.ThrowIfNull(input);
+		ArgumentNullException.ThrowIfNull(comparer);
 
 		var lo = 0;
 		var hi = input.Count - 1;

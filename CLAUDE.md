@@ -12,9 +12,9 @@ C# library (`SourceMapTools` NuGet package) for parsing JavaScript source maps a
 - Test (all frameworks): `dotnet test SourcemapTools.slnx`
 - Run a single test: `dotnet test --filter "FullyQualifiedName~SourceMapParserUnitTests"` (or `~MethodName`)
 - Pack: `dotnet pack src/SourceMapTools/SourcemapTools.csproj -c Release -o .build/nuget`
-- The library targets `netstandard2.0`; tests run on `net462;net8.0;net9.0;net10.0`.
+- The library targets `netstandard2.0`; tests run on `net47;net10.0;net11.0` (`net47` on Windows only).
 
-`global.json` pins the .NET 10 SDK (`rollForward: latestFeature`) and selects the **Microsoft.Testing.Platform** test runner — `dotnet test` drives MTP, not VSTest, so the test project is `OutputType=Exe` with `EnableNUnitRunner`. The solution is the XML-based `.slnx` format (no `.sln`).
+`global.json` pins the .NET 11 SDK (`rollForward: latestFeature`) and selects the **Microsoft.Testing.Platform** test runner — `dotnet test` drives MTP, not VSTest, so the test project is `OutputType=Exe` with `EnableNUnitRunner`. The solution is the XML-based `.slnx` format (no `.sln`).
 
 Warnings are errors (`TreatWarningsAsErrors`, `WarningLevel 999`, `AnalysisLevel preview-All`, code style enforced in build). The full AsyncFixer and Meziantou.Analyzer rule sets are enabled as errors in `.editorconfig`; a handful are turned off there with inline rationale (e.g. MA0009/MA0023 — regexes use numbered capture groups; MA0104 — `StackFrame` shadows `System.Diagnostics.StackFrame`; MA0181 — necessary Acornima cast). `tests/.editorconfig` relaxes test-only rules. Expect builds to fail on analyzer/style violations, not just compile errors. XML doc comments are required on public members (`GenerateDocumentationFile`).
 
@@ -49,4 +49,4 @@ Two cooperating subsystems under `src/SourceMapTools/`, split by namespace (note
 
 ## CI / Release
 
-Azure DevOps pipeline in `ci/default.yml`. The package is produced with `dotnet pack` (SDK-style packaging — metadata lives in `SourcemapTools.csproj`, there is no `.nuspec`); the version is passed via `-p:Version` (`packageVersion` for `release`, a `-rc.<build>` suffix for `master`). Debug symbols are embedded in the assembly (`DebugType=embedded`) — no separate `.snupkg`. Pushes to `master` publish RC packages to Azure Artifacts; pushes to `release` publish to NuGet.org. Package dependencies are managed centrally in `Directory.Packages.props`.
+GitHub Actions, `.github/workflows/`. `ci.yml` builds and tests every PR and `master` push on Windows and Ubuntu; `master` pushes also attach a `-rc.<run>` package to the run as the `nuget` artifact. `publish.yml` runs on pushes to `release` and publishes to NuGet.org using trusted publishing (OIDC, no API key): the nuget.org policy is bound to that file name and to the `nuget` GitHub environment. The version is `VersionPrefix` in `Directory.Build.props`, bump it before a release. The package is produced with `dotnet pack` (metadata lives in `SourcemapTools.csproj`, there is no `.nuspec`). Debug symbols are embedded in the assembly (`DebugType=embedded`) — no separate `.snupkg`. Package dependencies are managed centrally in `Directory.Packages.props`.

@@ -132,12 +132,12 @@ public class SourceMapGeneratorUnitTests
 				new(
 					generatedSourcePosition: new SourcePosition(0, 13),
 					originalSourcePosition: new SourcePosition(1, 0),
-					null,
+					originalName: null,
 					originalFileName: sources[0]),
 				new(
 					generatedSourcePosition: new SourcePosition(0, 14),
 					originalSourcePosition: new SourcePosition(1, 14),
-					null,
+					originalName: null,
 					originalFileName: sources[0]),
 			};
 

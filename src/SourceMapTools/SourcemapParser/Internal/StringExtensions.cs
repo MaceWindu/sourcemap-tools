@@ -12,10 +12,7 @@ public static class StringExtensions
 	/// </summary>
 	public static string[] SplitFast(this string input, char delimiter)
 	{
-		if (input is null)
-		{
-			throw new ArgumentNullException(nameof(input));
-		}
+		ArgumentNullException.ThrowIfNull(input);
 
 		var segmentCount = 1;
 		for (var i = 0; i < input.Length; i++)

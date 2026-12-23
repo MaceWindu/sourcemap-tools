@@ -31,7 +31,7 @@ public class FunctionMapConsumerUnitTests
 		{
 			new(
 				[],
-				null,
+				DeminifiedMethodName: null,
 				new SourcePosition(40, 10),
 				new SourcePosition(50, 10)),
 		};

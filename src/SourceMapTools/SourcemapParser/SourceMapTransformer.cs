@@ -14,10 +14,7 @@ public static class SourceMapTransformer
 	/// </summary>
 	public static SourceMap Flatten(SourceMap sourceMap)
 	{
-		if (sourceMap is null)
-		{
-			throw new ArgumentNullException(nameof(sourceMap));
-		}
+		ArgumentNullException.ThrowIfNull(sourceMap);
 
 		IReadOnlyList<MappingEntry>? mappingEntries = null;
 

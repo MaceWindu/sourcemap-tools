@@ -1,12 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net462;net8.0;net9.0;net10.0</TargetFrameworks>
+		<TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+		<!--.NET Framework tests can run on Windows only-->
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('Windows'))">net47;$(TargetFrameworks)</TargetFrameworks>
 		<NoWarn>1591</NoWarn>
 
 		<OutputType>Exe</OutputType>
 		<EnableNUnitRunner>true</EnableNUnitRunner>
-		<TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 
