@@ -15,7 +15,8 @@ public sealed class FunctionMapConsumer : IFunctionMapConsumer
 	{
 		foreach (var mapEntry in functionMap)
 		{
-			if (mapEntry.Start < sourcePosition && mapEntry.End > sourcePosition)
+			// start is a part of the function: body of an arrow function without braces starts with executable code
+			if (mapEntry.Start <= sourcePosition && mapEntry.End > sourcePosition)
 			{
 				return mapEntry;
 			}

@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.Text;
+using NUnit.Framework;
 
 namespace SourcemapToolkit.SourcemapParser.UnitTests;
 
@@ -9,6 +10,14 @@ public static class UnitTestUtils
 	{
 		var byteArray = Encoding.UTF8.GetBytes(streamContents);
 		return new MemoryStream(byteArray);
+	}
+
+	public static SourceMap ParseSourceMap(string json)
+	{
+		using var stream = StreamFromString(json);
+		var map = SourceMapParser.ParseSourceMap(stream);
+		Assert.That(map, Is.Not.Null);
+		return map;
 	}
 
 	public static MappingEntry GetSimpleEntry(SourcePosition generatedSourcePosition, SourcePosition originalSourcePosition, string originalFileName) => new(

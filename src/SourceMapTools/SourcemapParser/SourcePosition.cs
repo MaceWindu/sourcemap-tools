@@ -94,7 +94,7 @@ public readonly struct SourcePosition(int line, int column) : IComparable<Source
 	public override bool Equals(object obj) => (obj is SourcePosition otherSourcePosition) && Equals(otherSourcePosition);
 
 	/// <inheritdoc cref="object.GetHashCode"/>
-	public override int GetHashCode() => Column.GetHashCode() ^ Column.GetHashCode();
+	public override int GetHashCode() => unchecked((Line * 397) ^ Column);
 
 	/// <summary>Returns true if we think that the two source positions are close enough together that they may in fact be the referring to the same piece of code.</summary>
 	public bool IsEqualish(SourcePosition other)

@@ -150,4 +150,39 @@ public class SourceMapGeneratorUnitTests
 			parsedMappings: parsedMappings,
 			sourcesContent: default);
 	}
+
+	[Test]
+	public void SerializeMapping_NoMappings_RequiredFieldIsWritten()
+	{
+		// Arrange
+		var input = new SourceMap(version: 3, file: null, mappings: null, sources: [], names: [], parsedMappings: [], sourcesContent: null);
+
+		// Act
+		var output = SourceMapGenerator.SerializeMapping(input);
+
+		// Assert
+		Assert.That(/*lang=json,strict*/ output, Is.EqualTo(/*lang=json,strict*/ "{\"version\":3,\"mappings\":\"\",\"sources\":[],\"names\":[]}"));
+	}
+
+	[Test]
+	public void SerializeMappingEntry_NamesAndSourcesAddedBetweenEntries_AreFound()
+	{
+		// Arrange
+		List<string> names = [];
+		List<string> sources = [];
+		var state = new MappingGenerateState(names, sources);
+		var result = new StringBuilder();
+
+		// Act
+		string[] suffixes = ["0", "1"];
+		for (var i = 0; i < suffixes.Length; i++)
+		{
+			names.Add("name" + suffixes[i]);
+			sources.Add("source" + suffixes[i]);
+			SourceMapGenerator.SerializeMappingEntry(new MappingEntry(new SourcePosition(0, i), new SourcePosition(0, 0), names[i], sources[i]), state, result);
+		}
+
+		// Assert
+		Assert.That(result.ToString(), Is.EqualTo("AAAAA,CCAAC"));
+	}
 }

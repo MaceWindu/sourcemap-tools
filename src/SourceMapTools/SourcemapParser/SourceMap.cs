@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json.Serialization;
 using SourcemapTools.CallstackDeminifier.Internal;
 
@@ -37,8 +38,12 @@ public class SourceMap
 	[JsonIgnore]
 	public IReadOnlyList<MappingEntry>? ParsedMappings { get; set; }
 
-	/// <summary>A list of content source files.</summary>
-	public IReadOnlyList<string>? SourcesContent { get; set; }
+	/// <summary>A list of content source files. Contains <see langword="null"/> for sources without known content.</summary>
+	[JsonPropertyName("sourcesContent")]
+	public IReadOnlyList<string?>? SourcesContent { get; set; }
+
+	/// <summary>Prefixes, which were added by the parser to relative names in <see cref="Sources"/>. Merged and combined maps could have several.</summary>
+	internal IReadOnlyList<string> SourceRoots { get; init; } = [];
 
 	/// <summary>Json deserialization constructor.</summary>
 	public SourceMap()
@@ -56,7 +61,7 @@ public class SourceMap
 		IReadOnlyList<string>? sources,
 		IReadOnlyList<string>? names,
 		IReadOnlyList<MappingEntry> parsedMappings,
-		IReadOnlyList<string>? sourcesContent)
+		IReadOnlyList<string?>? sourcesContent)
 	{
 		Version = version;
 		File = file;
@@ -69,7 +74,7 @@ public class SourceMap
 
 	/// <summary>Creates copy fo source map.</summary>
 	/// <returns>Returns copy of current source map object.</returns>
-	public SourceMap Clone() => new(Version, File, Mappings, Sources, Names, ParsedMappings ?? [], SourcesContent);
+	public SourceMap Clone() => new(Version, File, Mappings, Sources, Names, ParsedMappings ?? [], SourcesContent) { SourceRoots = SourceRoots };
 
 	/// <summary>
 	/// Applies the mappings of a sub source map to the current source map
@@ -94,6 +99,8 @@ public class SourceMap
 			sourceFile = submap.File;
 		}
 
+		sourceFile = AddSourceRoot(sourceFile);
+
 		var sources = new HashSet<string>(StringComparer.Ordinal);
 		var names = new HashSet<string>(StringComparer.Ordinal);
 		var parsedMappings = RemapMappings(submap, sourceFile, sources, names);
@@ -105,7 +112,61 @@ public class SourceMap
 			[.. sources],
 			[.. names],
 			parsedMappings ?? [],
-			[]);
+			MergeSourcesContent(submap, sourceFile, sources))
+		{
+			SourceRoots = [.. SourceRoots.Union(submap.SourceRoots, StringComparer.Ordinal)],
+		};
+	}
+
+	// caller and submap don't know about the prefix, added by the parser
+	private string AddSourceRoot(string sourceFile)
+	{
+		if (Sources is null || Sources.Contains(sourceFile, StringComparer.Ordinal))
+		{
+			return sourceFile;
+		}
+
+		foreach (var sourceRoot in SourceRoots)
+		{
+			if (Sources.Contains(sourceRoot + sourceFile, StringComparer.Ordinal))
+			{
+				return sourceRoot + sourceFile;
+			}
+		}
+
+		return sourceFile;
+	}
+
+	// collect content for sources of the combined map
+	private List<string?>? MergeSourcesContent(SourceMap submap, string sourceFile, HashSet<string> sources)
+	{
+		var contents = new Dictionary<string, string>(StringComparer.Ordinal);
+
+		// intermediate file could have the same name as the original one, but its content is different
+		var skipSourceFile = submap.Sources?.Contains(sourceFile, StringComparer.Ordinal) is true;
+
+		foreach (var map in new[] { this, submap })
+		{
+			for (var i = 0; i < map.Sources?.Count && i < map.SourcesContent?.Count; i++)
+			{
+				if (map.Sources[i] is { } source
+					&& map.SourcesContent[i] is { } content
+					&& !(skipSourceFile && map == this && string.Equals(source, sourceFile, StringComparison.Ordinal)))
+				{
+					contents[source] = content;
+				}
+			}
+		}
+
+		var result = new List<string?>(sources.Count);
+		var hasContent = false;
+		foreach (var source in sources)
+		{
+			hasContent |= contents.TryGetValue(source, out var content);
+			result.Add(content);
+		}
+
+		return hasContent ? result : null;
 	}
 
 	// transform mappings in this source map against the supplied submap
@@ -148,14 +209,14 @@ public class SourceMap
 		{
 			var correspondingSubMapMappingEntry = submap.GetMappingEntryForGeneratedSourcePosition(mappingEntry.OriginalSourcePosition);
 
-			if (correspondingSubMapMappingEntry != null)
+			if (correspondingSubMapMappingEntry is { HasSource: true } subMapEntry)
 			{
 				// Copy the mapping
 				return new MappingEntry(
 					mappingEntry.GeneratedSourcePosition,
-					correspondingSubMapMappingEntry.Value.OriginalSourcePosition,
-					correspondingSubMapMappingEntry.Value.OriginalName ?? mappingEntry.OriginalName,
-					correspondingSubMapMappingEntry.Value.OriginalFileName ?? mappingEntry.OriginalFileName);
+					subMapEntry.OriginalSourcePosition,
+					subMapEntry.OriginalName ?? mappingEntry.OriginalName,
+					subMapEntry.OriginalFileName ?? mappingEntry.OriginalFileName);
 			}
 		}
 
@@ -163,8 +224,13 @@ public class SourceMap
 	}
 
 	/// <summary>
-	/// Finds the mapping entry for the generated source position. If no exact match is found, it will attempt
-	/// to return a nearby mapping that should map to the same piece of code.
+	/// Finds the mapping entry for the generated source position. If no exact match is found, returns the nearest preceding
+	/// mapping on the same line, as it covers the code up to the next mapping. If there is no such mapping, it will attempt to return
+	/// a mapping from the end of the previous line.
+	/// <para>
+	/// The original name is returned only when the mapping starts at (or next to) the requested position. More distant mapping
+	/// gives a valid position, but its name could belong to another symbol.
+	/// </para>
 	/// </summary>
 	/// <param name="generatedSourcePosition">The location in generated code for which we want to discover a mapping entry.</param>
 	/// <returns>A mapping entry that is a close match for the desired generated code location.</returns>
@@ -187,9 +253,18 @@ public class SourceMap
 			// Based on tests with source maps generated with the Closure Compiler, we should consider the closest source position that is smaller than the target value when we don't have a match.
 			var correctIndex = ~index - 1;
 
-			if (correctIndex >= 0 && ParsedMappings[correctIndex].GeneratedSourcePosition.IsEqualish(generatedSourcePosition))
+			if (correctIndex >= 0)
 			{
-				index = correctIndex;
+				var entry = ParsedMappings[correctIndex];
+				if (entry.GeneratedSourcePosition.IsEqualish(generatedSourcePosition))
+				{
+					return entry;
+				}
+
+				if (entry.GeneratedSourcePosition.Line == generatedSourcePosition.Line)
+				{
+					return new MappingEntry(entry.GeneratedSourcePosition, entry.OriginalSourcePosition, originalName: null, entry.OriginalFileName);
+				}
 			}
 		}
 

@@ -204,4 +204,61 @@ public class StackFrameDeminifierUnitTests
 		default,
 		parsedMappings ?? [],
 		default);
+
+	[Test]
+	public void StackFrameDeminifierDeminifyStackFrame_NoWrappingFunction_PositionIsStillMapped([Values] bool preferSourceMapsSymbols)
+	{
+		// Arrange
+		var stackFrame = new StackFrame(methodName: null, "foo", new SourcePosition(0, 7));
+		var functionMapStore = new IFunctionMapStoreMock(_ => []);
+		var sourceMap = CreateSourceMap([new(new SourcePosition(0, 7), new SourcePosition(3, 4), originalName: null, "original.js")]);
+		var stackFrameDeminifier = GetStackFrameDeminifierWithMockDependencies(new ISourceMapStoreMock(_ => sourceMap), functionMapStore);
+
+		// Act
+		var result = stackFrameDeminifier.DeminifyStackFrame(stackFrame, callerSymbolName: null, preferSourceMapsSymbols);
+
+		// Assert
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(result.DeminificationError, Is.EqualTo(DeminificationError.NoWrappingFunctionFound));
+			Assert.That(result.DeminifiedStackFrame.FilePath, Is.EqualTo("original.js"));
+			Assert.That(result.DeminifiedStackFrame.SourcePosition, Is.EqualTo(new SourcePosition(3, 4)));
+		}
+	}
+
+	[Test]
+	public void StackFrameDeminifierDeminifyStackFrame_NearestPrecedingMapping_NameIsNotBorrowed([Values] bool preferSourceMapsSymbols)
+	{
+		// Arrange
+		var stackFrame = new StackFrame(methodName: null, "foo", new SourcePosition(0, 30));
+		var sourceMap = CreateSourceMap([new(new SourcePosition(0, 7), new SourcePosition(3, 4), "neighbour", "original.js")]);
+		var stackFrameDeminifier = GetStackFrameDeminifierWithMockDependencies(new ISourceMapStoreMock(_ => sourceMap));
+
+		// Act
+		var result = stackFrameDeminifier.DeminifyStackFrame(stackFrame, callerSymbolName: null, preferSourceMapsSymbols);
+
+		// Assert
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(result.DeminificationError, Is.EqualTo(DeminificationError.None));
+			Assert.That(result.DeminifiedStackFrame.SourcePosition, Is.EqualTo(new SourcePosition(3, 4)));
+			Assert.That(result.DeminifiedStackFrame.MethodName, Is.Null);
+			Assert.That(result.DeminifiedSymbolName, Is.Null);
+		}
+	}
+
+	[Test]
+	public void StackFrameDeminifierDeminifyStackFrame_PositionWithoutSource_NoMatchingMappingInSourceMapError([Values] bool preferSourceMapsSymbols)
+	{
+		// Arrange: segment without source marks generated code which has no original position
+		var stackFrame = new StackFrame(methodName: null, "foo", new SourcePosition(0, 7));
+		var sourceMap = CreateSourceMap([new(new SourcePosition(0, 7))]);
+		var stackFrameDeminifier = GetStackFrameDeminifierWithMockDependencies(new ISourceMapStoreMock(_ => sourceMap));
+
+		// Act
+		var result = stackFrameDeminifier.DeminifyStackFrame(stackFrame, callerSymbolName: null, preferSourceMapsSymbols);
+
+		// Assert
+		Assert.That(result.DeminificationError, Is.EqualTo(DeminificationError.NoMatchingMappingInSourceMap));
+	}
 }
