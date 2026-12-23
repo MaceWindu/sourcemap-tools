@@ -1,4 +1,6 @@
-# Source Map Tools [![Build Status](https://img.shields.io/azure-devops/build/macewindu/projects/1/master?label=build%20(master))](https://dev.azure.com/macewindu/projects/_build/latest?definitionId=1&branchName=master) [![NuGet](https://img.shields.io/nuget/v/SourceMapTools.svg)](https://www.nuget.org/packages/SourceMapTools/) [![License](https://img.shields.io/github/license/MaceWindu/sourcemap-tools)](LICENSE.txt)
+# Source Map Tools
+
+[![CI](https://github.com/MaceWindu/sourcemap-tools/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/MaceWindu/sourcemap-tools/actions/workflows/ci.yml?query=branch%3Amaster) [![NuGet](https://img.shields.io/nuget/v/SourceMapTools.svg)](https://www.nuget.org/packages/SourceMapTools/) [![License](https://img.shields.io/github/license/MaceWindu/sourcemap-tools)](LICENSE.txt)  <img src="https://raw.githubusercontent.com/MaceWindu/sourcemap-tools/master/assets/sourcemap-github-460.png" alt="Source Map Tools logo" width="128" align="right" />
 
 This is a C# library for working with JavaScript source maps and deminifying JavaScript callstacks.
 
@@ -9,9 +11,13 @@ This is a fork of [microsoft/sourcemap-toolkit](https://github.com/microsoft/sou
 - lack of support for modern frameworks (.net core): [#57](https://github.com/microsoft/sourcemap-toolkit/issues/57)
 - lack of support for ES6+: [#66](https://github.com/microsoft/sourcemap-toolkit/issues/66)
 
+The package supports `netstandard2.0` and .NET 10. Applications which target .NET 10 or later can use trimming and [NativeAOT](https://learn.microsoft.com/dotnet/core/deploying/native-aot/).
+
 ## Source Map Parsing
 The `SourcemapTools.dll` provides an API for parsing a source map into an object that is easy to work with and an API for serializing source map object back to json string.
-The source map class has a method `GetMappingEntryForGeneratedSourcePosition`, which can be used to find a source map mapping entry that likely corresponds to a piece of generated code.
+The source map class has a method `GetMappingEntryForGeneratedSourcePosition`, which can be used to find a source map mapping entry that likely corresponds to a piece of generated code: an exact match or the nearest preceding mapping on the same line. A mapping which starts more than one column before the requested position is returned without `OriginalName`, as the name could belong to another symbol.
+
+Parser adds `sourceRoot` to the names of sources (except absolute paths and URLs) and merges sections of [indexed source maps](https://tc39.es/ecma426/#sec-index-source-map) into a single map.
 
 ### Usage
 The top level API for source map parsing is the `SourceMapParser.ParseSourceMap` method. The input is a `Stream` that can be used to access the contents of the source map.

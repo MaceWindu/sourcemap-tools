@@ -22,10 +22,7 @@ public static class MappingsListParser
 	/// <returns></returns>
 	public static NumericMappingEntry ParseSingleMappingSegment(IReadOnlyList<int> segmentFields, MappingsParserState mappingsParserState)
 	{
-		if (segmentFields is null)
-		{
-			throw new ArgumentNullException(nameof(segmentFields));
-		}
+		ArgumentNullException.ThrowIfNull(segmentFields);
 
 		if (segmentFields.Count is 0 or 2 or 3)
 		{
@@ -95,10 +92,7 @@ public static class MappingsListParser
 	/// </summary>
 	public static IReadOnlyList<MappingEntry> ParseMappings(string mappingString, IReadOnlyList<string> names, IReadOnlyList<string> sources)
 	{
-		if (mappingString is null)
-		{
-			throw new ArgumentNullException(nameof(mappingString));
-		}
+		ArgumentNullException.ThrowIfNull(mappingString);
 
 		var mappingEntries = new List<MappingEntry>();
 		var currentMappingsParserState = new MappingsParserState();

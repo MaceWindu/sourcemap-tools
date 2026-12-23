@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
+		<!--net10.0 is needed for NativeAOT and trimming support, all other frameworks use netstandard2.0-->
+		<TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
+		<IsAotCompatible Condition="'$(TargetFramework)' == 'net10.0'">true</IsAotCompatible>
 		<DocumentationFile>$(ArtifactsPath)/bin/$(MSBuildProjectName)/$(Configuration)/$(TargetFramework)/$(AssemblyName).xml</DocumentationFile>
 	</PropertyGroup>
 
@@ -8,8 +11,12 @@
 		<!--https://github.com/meziantou/Meziantou.Polyfill?tab=readme-ov-file#supported-polyfills-->
 		<Polyfill></Polyfill>
 		<Polyfill>$(Polyfill)|T:System.Diagnostics.CodeAnalysis</Polyfill>
+		<Polyfill>$(Polyfill)|M:System.ArgumentNullException.ThrowIfNull(System.Object,System.String)</Polyfill>
+		<Polyfill>$(Polyfill)|M:System.String.Contains(System.String,System.StringComparison)</Polyfill>
+		<Polyfill>$(Polyfill)|M:System.String.StartsWith(System.Char)</Polyfill>
 		<Polyfill>$(Polyfill)|T:System.Index</Polyfill>
 		<Polyfill>$(Polyfill)|T:System.Range</Polyfill>
+		<Polyfill>$(Polyfill)|T:System.Runtime.CompilerServices.CallerArgumentExpressionAttribute</Polyfill>
 		<Polyfill>$(Polyfill)|T:System.Runtime.CompilerServices.IsExternalInit</Polyfill>
 		<Polyfill>$(Polyfill)|T:System.Runtime.CompilerServices.SkipLocalsInitAttribute</Polyfill>
 		<MeziantouPolyfill_IncludedPolyfills>$(Polyfill)</MeziantouPolyfill_IncludedPolyfills>
@@ -26,6 +33,7 @@
 		<PackageReleaseNotes>https://github.com/MaceWindu/sourcemap-tools/releases/tag/v$(Version)</PackageReleaseNotes>
 		<PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageIcon>icon.png</PackageIcon>
 		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 	</PropertyGroup>
@@ -33,11 +41,13 @@
 	<ItemGroup Label="Nuget">
 		<None Include="../../LICENSE.txt" Pack="true" PackagePath="\" />
 		<None Include="../../README.md" Pack="true" PackagePath="\" />
+		<None Include="../../assets/sourcemap-nuget-128.png" Pack="true" PackagePath="icon.png" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Acornima" />
-		<PackageReference Include="System.Text.Json" />
+		<!--part of the framework in .NET-->
+		<PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
 
 		<PackageReference Include="Meziantou.Polyfill">
 			<PrivateAssets>all</PrivateAssets>

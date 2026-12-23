@@ -10,14 +10,8 @@ public static class SourceMapExtensions
 	/// <summary>Gets the original name corresponding to a function based on the information provided in the source map.</summary>
 	public static string? GetDeminifiedMethodName(this SourceMap sourceMap, IReadOnlyList<BindingInformation> bindings)
 	{
-		if (sourceMap is null)
-		{
-			throw new ArgumentNullException(nameof(sourceMap));
-		}
-		if (bindings is null)
-		{
-			throw new ArgumentNullException(nameof(bindings));
-		}
+		ArgumentNullException.ThrowIfNull(sourceMap);
+		ArgumentNullException.ThrowIfNull(bindings);
 
 		if (bindings.Count > 0)
 		{
@@ -26,9 +20,14 @@ public static class SourceMapExtensions
 			foreach (var binding in bindings)
 			{
 				var entry = sourceMap.GetMappingEntryForGeneratedSourcePosition(binding.SourcePosition);
-				if (entry != null && entry.Value.OriginalName is not null)
+				if (entry?.OriginalName is { } originalName)
 				{
-					entryNames.Add(entry.Value.OriginalName);
+					entryNames.Add(originalName);
+				}
+				else if (binding.IsClassMember && entryNames.Count > 0)
+				{
+					// name of the class alone would hide the name of its member
+					entryNames.Add(binding.Name);
 				}
 			}
 
@@ -48,7 +47,9 @@ public static class SourceMapExtensions
 
 			if (entryNames.Count > 0)
 			{
+#pragma warning disable MA0089 // netstandard2.0 has no overload with char
 				return string.Join(".", entryNames);
+#pragma warning restore MA0089
 			}
 		}
 

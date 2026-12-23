@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using SourcemapToolkit.SourcemapParser;
 
@@ -24,17 +25,15 @@ public readonly record struct NumericMappingEntry(
 	int? OriginalColumnNumber,
 	int? OriginalNameIndex)
 {
+	private static string GetIndexError(string kind, int index, int count)
+		=> "Source map contains original " + kind + " index (=" + index.ToString(CultureInfo.InvariantCulture)
+			+ ") that is outside the range of the provided " + kind + "s array[" + count.ToString(CultureInfo.InvariantCulture) + "]";
+
 	/// <summary>Internal API.</summary>
 	public MappingEntry ToMappingEntry(IReadOnlyList<string> names, IReadOnlyList<string> sources)
 	{
-		if (names is null)
-		{
-			throw new ArgumentNullException(nameof(names));
-		}
-		if (sources is null)
-		{
-			throw new ArgumentNullException(nameof(sources));
-		}
+		ArgumentNullException.ThrowIfNull(names);
+		ArgumentNullException.ThrowIfNull(sources);
 
 		var originalSourcePosition = OriginalColumnNumber is not null && OriginalLineNumber is not null ? new SourcePosition(OriginalLineNumber.Value, OriginalColumnNumber.Value)
 			: SourcePosition.NotFound;
@@ -44,7 +43,7 @@ public readonly record struct NumericMappingEntry(
 		{
 			if (OriginalNameIndex.Value < 0 || OriginalNameIndex.Value >= names.Count)
 			{
-				throw new ArgumentOutOfRangeException(FormattableString.Invariant($"Source map contains original name index (={OriginalNameIndex.Value}) that is outside the range of the provided names array[{names.Count}]"));
+				throw new ArgumentOutOfRangeException(nameof(names), GetIndexError("name", OriginalNameIndex.Value, names.Count));
 			}
 
 			originalName = names[OriginalNameIndex.Value];
@@ -55,7 +54,7 @@ public readonly record struct NumericMappingEntry(
 		{
 			if (OriginalSourceFileIndex.Value < 0 || OriginalSourceFileIndex.Value >= sources.Count)
 			{
-				throw new ArgumentOutOfRangeException(FormattableString.Invariant($"Source map contains original name index (={OriginalSourceFileIndex.Value}) that is outside the range of the provided names array[{sources.Count}]"));
+				throw new ArgumentOutOfRangeException(nameof(sources), GetIndexError("source", OriginalSourceFileIndex.Value, sources.Count));
 			}
 
 			originalFileName = sources[OriginalSourceFileIndex.Value];

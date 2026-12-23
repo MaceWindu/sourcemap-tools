@@ -48,7 +48,7 @@ public class SourceMapExtensionsUnitTests
 				new(string.Empty, new SourcePosition(5, 8)),
 			};
 
-		var sourceMap = new SourceMapMock((x, def) => x is { Line: 5, Column: 8 } ? new(generatedSourcePosition: default, null, originalName: "foo", null) : def(x));
+		var sourceMap = new SourceMapMock((x, def) => x is { Line: 5, Column: 8 } ? new(generatedSourcePosition: default, originalSourcePosition: null, originalName: "foo", originalFileName: null) : def(x));
 
 		// Act
 		var result = SourceMapExtensions.GetDeminifiedMethodName(sourceMap, bindings);

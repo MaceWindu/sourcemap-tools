@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<OutputType>Exe</OutputType>
+		<IsPackable>false</IsPackable>
+		<NoWarn>1591</NoWarn>
+
+		<PublishAot>true</PublishAot>
+		<!--show each warning instead of one per assembly-->
+		<TrimmerSingleWarn>false</TrimmerSingleWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../../src/SourceMapTools/SourcemapTools.csproj" />
+		<!--compile and check the whole library, not only the code used by the test-->
+		<TrimmerRootAssembly Include="SourcemapTools" />
+	</ItemGroup>
+
+</Project>

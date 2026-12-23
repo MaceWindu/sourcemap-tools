@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 using Acornima;
+using Acornima.Ast;
 using SourcemapToolkit.SourcemapParser;
 
 namespace SourcemapTools.CallstackDeminifier.Internal;
@@ -54,11 +55,22 @@ public sealed class FunctionMapGenerator : IFunctionMapGenerator
 #pragma warning restore CS0618
 		});
 
-		var script = jsParser.ParseScript(sourceCode);
-
 		var functionFinderVisitor = new FunctionFinderVisitor(sourceMap);
-		functionFinderVisitor.Visit(script);
+		functionFinderVisitor.Visit(ParseProgram(jsParser, sourceCode));
 
 		return functionFinderVisitor.GetFunctionMap();
+	}
+
+	private static Program ParseProgram(Parser parser, string sourceCode)
+	{
+		try
+		{
+			return parser.ParseScript(sourceCode);
+		}
+		catch (ParseErrorException)
+		{
+			// there is no way to know the type of the source in advance, and import/export are allowed only in modules
+			return parser.ParseModule(sourceCode);
+		}
 	}
 }

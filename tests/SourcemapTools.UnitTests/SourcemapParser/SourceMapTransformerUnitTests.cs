@@ -123,4 +123,25 @@ public class SourceMapTransformerUnitTests
 			Assert.That(linesOnlyMap.ParsedMappings[0].OriginalSourcePosition.Column, Is.Zero);
 		}
 	}
+
+	[Test]
+	public void FlattenMap_MappingWithoutSource_StaysWithoutSource()
+	{
+		// Arrange
+		var map = new SourceMap(
+			version: default,
+			file: "generated.js",
+			mappings: default,
+			sources: [],
+			names: default,
+			parsedMappings: [new MappingEntry(new SourcePosition(0, 5))],
+			sourcesContent: default);
+
+		// Act
+		var linesOnlyMap = SourceMapTransformer.Flatten(map);
+
+		// Assert
+		MappingEntry[] expected = [new(new SourcePosition(0, 0))];
+		Assert.That(linesOnlyMap.ParsedMappings, Is.EqualTo(expected));
+	}
 }

@@ -28,7 +28,7 @@ public class StackTraceDeminifierUnitTests
 	public void DeminifyStackTrace_AbleToDeminifyStackTrace_ResultContainsDeminifiedFrame([Values] bool preferSourceMapsSymbols)
 	{
 		// Arrange
-		var minifiedStackFrames = new List<StackFrame> { new(null) };
+		var minifiedStackFrames = new List<StackFrame> { new(methodName: null) };
 		var stackTraceString = "foobar";
 		var stackTraceParser = new IStackTraceParserMock(x => string.Equals(x, stackTraceString, StringComparison.Ordinal) ? minifiedStackFrames : throw new InvalidOperationException());
 

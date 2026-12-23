@@ -31,7 +31,7 @@ public class FunctionMapConsumerUnitTests
 		{
 			new(
 				[],
-				null,
+				DeminifiedMethodName: null,
 				new SourcePosition(40, 10),
 				new SourcePosition(50, 10)),
 		};
@@ -128,5 +128,20 @@ public class FunctionMapConsumerUnitTests
 
 		// Assert
 		Assert.That(wrappingFunction, Is.EqualTo(functionMapEntry2));
+	}
+
+	[Test]
+	public void GetWrappingFunctionForSourceLocation_PositionAtFunctionStart_ReturnWrappingFunction()
+	{
+		// Arrange: body of an arrow function without braces starts with the failing expression, e.g. ()=>foo()
+		var sourcePosition = new SourcePosition(0, 4);
+		var functionMapEntry = new FunctionMapEntry([], DeminifiedMethodName: null, sourcePosition, new SourcePosition(0, 9));
+		IFunctionMapConsumer functionMapConsumer = new FunctionMapConsumer();
+
+		// Act
+		var wrappingFunction = functionMapConsumer.GetWrappingFunctionForSourceLocation(sourcePosition, [functionMapEntry]);
+
+		// Assert
+		Assert.That(wrappingFunction, Is.EqualTo(functionMapEntry));
 	}
 }

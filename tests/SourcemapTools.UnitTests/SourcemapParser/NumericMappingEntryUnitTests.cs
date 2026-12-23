@@ -78,4 +78,21 @@ public class NumericMappingEntryUnitTests
 			Assert.That(mappingEntry.OriginalName, Is.EqualTo("bar"));
 		}
 	}
+
+	[Test]
+	public void ToMappingEntry_InvalidSourceIndex_ErrorNamesSources()
+	{
+		// Arrange
+		var entry = new NumericMappingEntry(0, 0, OriginalSourceFileIndex: 1, 0, 0, OriginalNameIndex: null);
+
+		// Act
+		var exception = Assert.Throws<System.ArgumentOutOfRangeException>(() => entry.ToMappingEntry([], ["a.js"]));
+
+		// Assert
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(exception?.ParamName, Is.EqualTo("sources"));
+			Assert.That(exception?.Message, Does.Contain("source index (=1)"));
+		}
+	}
 }

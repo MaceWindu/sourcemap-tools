@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 namespace SourcemapToolkit.SourcemapParser;
@@ -10,9 +11,7 @@ namespace SourcemapToolkit.SourcemapParser;
 [StructLayout(LayoutKind.Auto)]
 public readonly struct SourcePosition(int line, int column) : IComparable<SourcePosition>, IEquatable<SourcePosition>
 {
-	/// <summary>
-	/// Unresolved stack frame position token.
-	/// </summary>
+	/// <summary>Unresolved stack frame position token.</summary>
 	public static readonly SourcePosition NotFound = new(-1, -1);
 
 	/// <summary>Zero-based position line number.</summary>
@@ -93,10 +92,10 @@ public readonly struct SourcePosition(int line, int column) : IComparable<Source
 	/// <item><see langword="false"/>: positions differ from each other oth <paramref name="obj"/> is not an instance of <see cref="SourcePosition"/>.</item>
 	/// </list>
 	/// </returns>
-	public override bool Equals(object obj) => (obj is SourcePosition otherSourcePosition) && Equals(otherSourcePosition);
+	public override bool Equals([NotNullWhen(true)] object? obj) => (obj is SourcePosition otherSourcePosition) && Equals(otherSourcePosition);
 
 	/// <inheritdoc cref="object.GetHashCode"/>
-	public override int GetHashCode() => Column.GetHashCode() ^ Column.GetHashCode();
+	public override int GetHashCode() => unchecked((Line * 397) ^ Column);
 
 	/// <summary>Returns true if we think that the two source positions are close enough together that they may in fact be the referring to the same piece of code.</summary>
 	public bool IsEqualish(SourcePosition other)

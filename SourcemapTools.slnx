@@ -1,6 +1,10 @@
 <Solution>
-  <Folder Name="/ci/">
-    <File Path="ci/default.yml" />
+  <Folder Name="/.github/workflows/">
+    <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/publish.yml" />
+  </Folder>
+  <Folder Name="/release-notes/">
+    <File Path="release-notes/5.0.0.md" />
   </Folder>
   <Folder Name="/root/">
     <File Path=".editorconfig" />
@@ -19,6 +23,7 @@
   </Folder>
   <Folder Name="/tests/">
     <File Path="tests/.editorconfig" />
+    <Project Path="tests/SourcemapTools.AotSmokeTest/SourcemapTools.AotSmokeTest.csproj" />
     <Project Path="tests/SourcemapTools.UnitTests/SourcemapTools.UnitTests.csproj" />
   </Folder>
   <Project Path="src/SourceMapTools/SourcemapTools.csproj" />

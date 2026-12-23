@@ -1,9 +1,10 @@
 ﻿using System;
+using System.Globalization;
 using System.Runtime.Serialization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using SourcemapTools.CallstackDeminifier.Internal;
+using System.Text.Json.Serialization.Metadata;
 using SourcemapTools.SourcemapParser.Internal;
 
 namespace SourcemapToolkit.SourcemapParser;
@@ -11,6 +12,15 @@ namespace SourcemapToolkit.SourcemapParser;
 /// <summary>Provides utility methods for source map serialization.</summary>
 public static class SourceMapGenerator
 {
+	private static readonly JsonSerializerOptions _defaultSerializerOptions = new()
+	{
+		PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+		DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
+		RespectNullableAnnotations = true,
+		RespectRequiredConstructorParameters = true,
+		TypeInfoResolver = SourceMapJsonContext.Default,
+	};
+
 	/// <summary>Convenience wrapper around SerializeMapping, but returns a base 64 encoded string instead.</summary>
 	public static string GenerateSourceMapInlineComment(SourceMap sourceMap, JsonSerializerOptions? jsonSerializerSettings = null)
 	{
@@ -24,12 +34,10 @@ public static class SourceMapGenerator
 	/// <summary>Serialize SourceMap object to json string with given serialize settings.</summary>
 	public static string SerializeMapping(SourceMap sourceMap, JsonSerializerOptions? jsonSerializerSettings = null)
 	{
-		if (sourceMap is null)
-		{
-			throw new ArgumentNullException(nameof(sourceMap));
-		}
+		ArgumentNullException.ThrowIfNull(sourceMap);
 
-		string? mappings = null;
+		// this field is required by the format
+		var mappings = string.Empty;
 		if (sourceMap.ParsedMappings?.Count > 0)
 		{
 			var state = new MappingGenerateState(sourceMap.Names ?? [], sourceMap.Sources ?? []);
@@ -54,29 +62,38 @@ public static class SourceMapGenerator
 			[],
 			sourceMap.SourcesContent);
 
-		return JsonSerializer.Serialize(mapToSerialize,
-			jsonSerializerSettings ?? new JsonSerializerOptions
+		return JsonSerializer.Serialize(mapToSerialize, GetSourceMapTypeInfo(jsonSerializerSettings));
+	}
+
+	private static JsonTypeInfo<SourceMap> GetSourceMapTypeInfo(JsonSerializerOptions? options)
+	{
+		if (options is null)
+		{
+			options = _defaultSerializerOptions;
+		}
+		else
+		{
+			// options created by the user usually don't have metadata for our type; copies share cached metadata, so it is not expensive
+			options = new JsonSerializerOptions(options)
 			{
-				PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-				DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
-			});
+				TypeInfoResolver = options.TypeInfoResolver is null
+					? SourceMapJsonContext.Default
+					: JsonTypeInfoResolver.Combine(options.TypeInfoResolver, SourceMapJsonContext.Default),
+			};
+		}
+
+		return (JsonTypeInfo<SourceMap>)options.GetTypeInfo(typeof(SourceMap));
 	}
 
 	/// <summary>Convert each mapping entry to VLQ encoded segments.</summary>
 	public static void SerializeMappingEntry(MappingEntry entry, MappingGenerateState state, StringBuilder output)
 	{
-		if (state is null)
-		{
-			throw new ArgumentNullException(nameof(state));
-		}
-		if (output is null)
-		{
-			throw new ArgumentNullException(nameof(output));
-		}
+		ArgumentNullException.ThrowIfNull(state);
+		ArgumentNullException.ThrowIfNull(output);
 
 		if (state.LastGeneratedPosition.Line > entry.GeneratedSourcePosition.Line)
 		{
-			throw new InvalidOperationException(FormattableString.Invariant($"Invalid sourcemap detected. Please check the line {entry.GeneratedSourcePosition.Line}"));
+			throw new InvalidOperationException("Invalid sourcemap detected. Please check the line " + entry.GeneratedSourcePosition.Line.ToString(CultureInfo.InvariantCulture));
 		}
 
 		// Each line of generated code is separated using semicolons
@@ -129,7 +146,7 @@ public static class SourceMapGenerator
 
 		if (entry.OriginalFileName is not null)
 		{
-			var sourceIndex = state.Sources.IndexOf(entry.OriginalFileName);
+			var sourceIndex = state.GetSourceIndex(entry.OriginalFileName);
 			if (sourceIndex < 0)
 			{
 				throw new SerializationException("Source map contains original source that cannot be found in provided sources array");
@@ -146,7 +163,7 @@ public static class SourceMapGenerator
 
 			if (entry.OriginalName is not null)
 			{
-				var nameIndex = state.Names.IndexOf(entry.OriginalName);
+				var nameIndex = state.GetNameIndex(entry.OriginalName);
 				if (nameIndex < 0)
 				{
 					throw new SerializationException("Source map contains original name that cannot be found in provided names array");
