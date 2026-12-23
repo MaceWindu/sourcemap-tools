@@ -38,6 +38,26 @@ jobs:
           global-json-file: global.json
           dotnet-version: 10.0.x
 
+      - name: Read version
+        id: version
+        shell: bash
+        run: |
+          version=$(dotnet msbuild Directory.Build.props -getProperty:Version)
+          [ -n "$version" ]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # finds missing notes before the merge that publishes
+      - name: Check release notes
+        if: github.base_ref == 'release'
+        shell: bash
+        env:
+          NOTES: release-notes/${{ steps.version.outputs.version }}.md
+        run: |
+          if [ ! -s "$NOTES" ]; then
+            echo "::error::$NOTES is missing or empty. Write release notes for library users before releasing."
+            exit 1
+          fi
+
       - name: Build
         run: dotnet build SourcemapTools.slnx -c Release -p:ContinuousIntegrationBuild=true
 
