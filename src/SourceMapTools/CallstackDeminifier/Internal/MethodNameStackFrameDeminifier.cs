@@ -13,10 +13,7 @@ public sealed class MethodNameStackFrameDeminifier(IFunctionMapStore functionMap
 	/// <summary>This method will deminify the method name of a single stack from from a minified stack trace.</summary>
 	StackFrameDeminificationResult IStackFrameDeminifier.DeminifyStackFrame(StackFrame stackFrame, string? callerSymbolName, bool preferSourceMapsSymbols)
 	{
-		if (stackFrame is null)
-		{
-			throw new ArgumentNullException(nameof(stackFrame));
-		}
+		ArgumentNullException.ThrowIfNull(stackFrame);
 
 		var deminificationError = DeminificationError.None;
 

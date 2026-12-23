@@ -27,14 +27,8 @@ public readonly record struct NumericMappingEntry(
 	/// <summary>Internal API.</summary>
 	public MappingEntry ToMappingEntry(IReadOnlyList<string> names, IReadOnlyList<string> sources)
 	{
-		if (names is null)
-		{
-			throw new ArgumentNullException(nameof(names));
-		}
-		if (sources is null)
-		{
-			throw new ArgumentNullException(nameof(sources));
-		}
+		ArgumentNullException.ThrowIfNull(names);
+		ArgumentNullException.ThrowIfNull(sources);
 
 		var originalSourcePosition = OriginalColumnNumber is not null && OriginalLineNumber is not null ? new SourcePosition(OriginalLineNumber.Value, OriginalColumnNumber.Value)
 			: SourcePosition.NotFound;

@@ -42,10 +42,7 @@ public sealed class StackTraceParser : IStackTraceParser
 	/// </returns>
 	public IReadOnlyList<StackFrame> ParseStackTrace(string stackTraceString, out string? message)
 	{
-		if (stackTraceString is null)
-		{
-			throw new ArgumentNullException(nameof(stackTraceString));
-		}
+		ArgumentNullException.ThrowIfNull(stackTraceString);
 
 		message = null;
 
@@ -128,10 +125,7 @@ public sealed class StackTraceParser : IStackTraceParser
 	/// <summary>Parses a string representing a single stack frame into a StackFrame object.</summary>
 	public static StackFrame? TryParseSingleStackFrame(string frame)
 	{
-		if (frame is null)
-		{
-			throw new ArgumentNullException(nameof(frame));
-		}
+		ArgumentNullException.ThrowIfNull(frame);
 
 		var lineNumberMatch = _lineNumberRegex.Match(frame);
 

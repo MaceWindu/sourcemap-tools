@@ -9,20 +9,9 @@ public static class StackTraceDeminifierFactory
 {
 	private static void ValidateArguments(ISourceMapProvider sourceMapProvider, ISourceCodeProvider generatedCodeProvider, IStackTraceParser stackTraceParser)
 	{
-		if (sourceMapProvider is null)
-		{
-			throw new ArgumentNullException(nameof(sourceMapProvider));
-		}
-
-		if (generatedCodeProvider is null)
-		{
-			throw new ArgumentNullException(nameof(generatedCodeProvider));
-		}
-
-		if (stackTraceParser is null)
-		{
-			throw new ArgumentNullException(nameof(stackTraceParser));
-		}
+		ArgumentNullException.ThrowIfNull(sourceMapProvider);
+		ArgumentNullException.ThrowIfNull(generatedCodeProvider);
+		ArgumentNullException.ThrowIfNull(stackTraceParser);
 	}
 
 	/// <summary>Creates a StackTraceDeminifier with full capabilities. StackTrace deminifiers created with this method will keep source maps cached, and thus use significantly more memory during runtime than the ones generated with GetMethodNameOnlyStackTraceDeminifier.</summary>
@@ -63,15 +52,8 @@ public static class StackTraceDeminifierFactory
 	/// <param name="stackTraceParser">Consumers of the API should implement this interface, which provides a parser for the stacktrace. Throws ArgumentNullException if the parameter is set to null.</param>
 	public static StackTraceDeminifier GetMapOnlyStackTraceDeminifier(ISourceMapProvider sourceMapProvider, IStackTraceParser stackTraceParser)
 	{
-		if (sourceMapProvider is null)
-		{
-			throw new ArgumentNullException(nameof(sourceMapProvider));
-		}
-
-		if (stackTraceParser is null)
-		{
-			throw new ArgumentNullException(nameof(stackTraceParser));
-		}
+		ArgumentNullException.ThrowIfNull(sourceMapProvider);
+		ArgumentNullException.ThrowIfNull(stackTraceParser);
 
 		ISourceMapStore sourceMapStore = new SourceMapStore(sourceMapProvider);
 		IStackFrameDeminifier stackFrameDeminifier = new StackFrameDeminifier(sourceMapStore);

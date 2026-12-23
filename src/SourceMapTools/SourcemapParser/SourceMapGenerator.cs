@@ -24,10 +24,7 @@ public static class SourceMapGenerator
 	/// <summary>Serialize SourceMap object to json string with given serialize settings.</summary>
 	public static string SerializeMapping(SourceMap sourceMap, JsonSerializerOptions? jsonSerializerSettings = null)
 	{
-		if (sourceMap is null)
-		{
-			throw new ArgumentNullException(nameof(sourceMap));
-		}
+		ArgumentNullException.ThrowIfNull(sourceMap);
 
 		string? mappings = null;
 		if (sourceMap.ParsedMappings?.Count > 0)
@@ -59,20 +56,16 @@ public static class SourceMapGenerator
 			{
 				PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
 				DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
+				RespectNullableAnnotations = true,
+				RespectRequiredConstructorParameters = true,
 			});
 	}
 
 	/// <summary>Convert each mapping entry to VLQ encoded segments.</summary>
 	public static void SerializeMappingEntry(MappingEntry entry, MappingGenerateState state, StringBuilder output)
 	{
-		if (state is null)
-		{
-			throw new ArgumentNullException(nameof(state));
-		}
-		if (output is null)
-		{
-			throw new ArgumentNullException(nameof(output));
-		}
+		ArgumentNullException.ThrowIfNull(state);
+		ArgumentNullException.ThrowIfNull(output);
 
 		if (state.LastGeneratedPosition.Line > entry.GeneratedSourcePosition.Line)
 		{

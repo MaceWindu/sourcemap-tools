@@ -8,7 +8,7 @@ namespace SourcemapTools.SourcemapParser.Internal;
 public static class Base64Converter
 {
 	private const string Base64Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-	private static readonly Dictionary<char, int> _base64DecodeMap = Base64Alphabet.Select((c, i) => (c, i)).ToDictionary(x => x.c, x => x.i);
+	private static readonly Dictionary<char, int> _base64DecodeMap = Base64Alphabet.Select(static (c, i) => (c, i)).ToDictionary(static x => x.c, static x => x.i);
 
 	/// <summary>Converts a base64 value to an integer.</summary>
 	public static int FromBase64(char base64Value)

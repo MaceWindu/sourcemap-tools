@@ -89,9 +89,7 @@ public readonly struct MappingEntry(
 		GeneratedSourcePosition.Equals(other.GeneratedSourcePosition) &&
 		OriginalSourcePosition.Equals(other.OriginalSourcePosition);
 
-	/// <summary>
-	/// Checks if both <see cref="MappingEntry"/> are the same.
-	/// </summary>
+	/// <summary>Checks if both <see cref="MappingEntry"/> are the same.</summary>
 	/// <param name="left">Left object.</param>
 	/// <param name="right">Right object.</param>
 	/// <returns>
@@ -102,9 +100,7 @@ public readonly struct MappingEntry(
 	/// </returns>
 	public static bool operator ==(MappingEntry left, MappingEntry right) => left.Equals(right);
 
-	/// <summary>
-	/// Checks if both <see cref="MappingEntry"/> are not the same.
-	/// </summary>
+	/// <summary>Checks if both <see cref="MappingEntry"/> are not the same.</summary>
 	/// <param name="left">Left object.</param>
 	/// <param name="right">Right object.</param>
 	/// <returns>

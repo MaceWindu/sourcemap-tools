@@ -1,6 +1,7 @@
 <Solution>
-  <Folder Name="/ci/">
-    <File Path="ci/default.yml" />
+  <Folder Name="/.github/workflows/">
+    <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/publish.yml" />
   </Folder>
   <Folder Name="/root/">
     <File Path=".editorconfig" />
