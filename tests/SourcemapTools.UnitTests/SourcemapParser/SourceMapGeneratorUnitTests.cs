@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using NUnit.Framework;
 using SourcemapTools.SourcemapParser.Internal;
 
@@ -184,5 +186,28 @@ public class SourceMapGeneratorUnitTests
 
 		// Assert
 		Assert.That(result.ToString(), Is.EqualTo("AAAAA,CCAAC"));
+	}
+
+	[Test]
+	public void SerializeMapping_OptionsWithoutMetadataForSourceMap_AreUsed()
+	{
+		// Arrange: resolver of the user knows nothing about our type
+		var options = new JsonSerializerOptions
+		{
+			TypeInfoResolver = JsonTypeInfoResolver.Combine(),
+			WriteIndented = true,
+			RespectNullableAnnotations = true,
+			RespectRequiredConstructorParameters = true,
+		};
+
+		// Act
+		var output = SourceMapGenerator.SerializeMapping(GetSimpleSourceMap(), options);
+
+		// Assert
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(output, Does.Contain("\n"));
+			Assert.That(UnitTestUtils.ParseSourceMap(output).ParsedMappings, Is.EqualTo(GetSimpleSourceMap().ParsedMappings));
+		}
 	}
 }

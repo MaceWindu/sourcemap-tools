@@ -11,6 +11,8 @@ This is a fork of [microsoft/sourcemap-toolkit](https://github.com/microsoft/sou
 - lack of support for modern frameworks (.net core): [#57](https://github.com/microsoft/sourcemap-toolkit/issues/57)
 - lack of support for ES6+: [#66](https://github.com/microsoft/sourcemap-toolkit/issues/66)
 
+The package supports `netstandard2.0` and .NET 10. Applications which target .NET 10 or later can use trimming and [NativeAOT](https://learn.microsoft.com/dotnet/core/deploying/native-aot/).
+
 ## Source Map Parsing
 The `SourcemapTools.dll` provides an API for parsing a source map into an object that is easy to work with and an API for serializing source map object back to json string.
 The source map class has a method `GetMappingEntryForGeneratedSourcePosition`, which can be used to find a source map mapping entry that likely corresponds to a piece of generated code: an exact match or the nearest preceding mapping on the same line. A mapping which starts more than one column before the requested position is returned without `OriginalName`, as the name could belong to another symbol.

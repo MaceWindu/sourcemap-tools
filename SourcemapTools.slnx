@@ -23,6 +23,7 @@
   </Folder>
   <Folder Name="/tests/">
     <File Path="tests/.editorconfig" />
+    <Project Path="tests/SourcemapTools.AotSmokeTest/SourcemapTools.AotSmokeTest.csproj" />
     <Project Path="tests/SourcemapTools.UnitTests/SourcemapTools.UnitTests.csproj" />
   </Folder>
   <Project Path="src/SourceMapTools/SourcemapTools.csproj" />

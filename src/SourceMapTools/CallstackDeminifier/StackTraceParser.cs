@@ -86,7 +86,7 @@ public sealed class StackTraceParser : IStackTraceParser
 	/// <summary>Checks if the first line of the stack trace is a stack frame and not an error message, which could contain anything.</summary>
 	private static bool IsStackFrame(string line)
 	{
-		if (line.StartsWith(" ", StringComparison.Ordinal) || line.StartsWith("\t", StringComparison.Ordinal))
+		if (line.StartsWith(' ') || line.StartsWith('\t'))
 		{
 			return true;
 		}
@@ -94,7 +94,7 @@ public sealed class StackTraceParser : IStackTraceParser
 		var isChromeFrame = line.StartsWith(ChromeFramePrefix, StringComparison.Ordinal);
 
 		// Firefox doesn't add message to the stack trace
-		if (isChromeFrame || line.IndexOf(FirefoxUrlPrefix, StringComparison.Ordinal) != -1)
+		if (isChromeFrame || line.Contains(FirefoxUrlPrefix, StringComparison.Ordinal))
 		{
 			if (FindPosition(line, line.Length) is not null)
 			{

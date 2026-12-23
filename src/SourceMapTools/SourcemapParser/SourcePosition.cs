@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 namespace SourcemapToolkit.SourcemapParser;
@@ -91,7 +92,7 @@ public readonly struct SourcePosition(int line, int column) : IComparable<Source
 	/// <item><see langword="false"/>: positions differ from each other oth <paramref name="obj"/> is not an instance of <see cref="SourcePosition"/>.</item>
 	/// </list>
 	/// </returns>
-	public override bool Equals(object obj) => (obj is SourcePosition otherSourcePosition) && Equals(otherSourcePosition);
+	public override bool Equals([NotNullWhen(true)] object? obj) => (obj is SourcePosition otherSourcePosition) && Equals(otherSourcePosition);
 
 	/// <inheritdoc cref="object.GetHashCode"/>
 	public override int GetHashCode() => unchecked((Line * 397) ^ Column);
