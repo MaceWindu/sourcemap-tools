@@ -9,6 +9,8 @@ name: Publish
 on:
   push:
     branches: [release]
+  # a run that was rejected before it started cannot be re-run. The "nuget" environment allows only the release branch
+  workflow_dispatch:
 
 permissions:
   contents: read
