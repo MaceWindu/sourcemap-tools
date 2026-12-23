@@ -440,4 +440,34 @@ public class FunctionMapGeneratorUnitTests
 		string[] expectedNames = ["." + expectedName];
 		Assert.That(functionMap.Select(entry => string.Concat(entry.Bindings.Select(binding => "." + binding.Name))), Is.EqualTo(expectedNames));
 	}
+
+	[TestCase("class a{bar(){baz();}}", "Foo", "Foo.bar")]
+	[TestCase("class a{#bar(){baz();}}", "Foo", "Foo.#bar")]
+	[TestCase("class a{bar=()=>baz()}", "Foo", "Foo.bar")]
+	[TestCase("class a{[b](){baz();}}", "Foo", "Foo", Description = "name of the computed member is unknown")]
+	[TestCase("class a{bar(){baz();}}", null, null)]
+	public void ParseSourceCode_ClassMemberWithoutNameInSourceMap_GeneratedNameIsUsed(string sourceCode, string? className, string? expectedName)
+	{
+		// Arrange: the class is mapped at column 6, its member at column 8
+		using var stream = UnitTestUtils.StreamFromString(sourceCode);
+		var sourceMap = new SourceMap(
+			version: 3,
+			file: null,
+			mappings: null,
+			sources: ["a.js"],
+			names: [],
+			parsedMappings:
+			[
+				new(new SourcePosition(0, 6), new SourcePosition(0, 6), className, "a.js"),
+				new(new SourcePosition(0, 8), new SourcePosition(0, 10), originalName: null, "a.js"),
+			],
+			sourcesContent: null);
+
+		// Act
+		var functionMap = FunctionMapGenerator.ParseSourceCode(stream, sourceMap);
+
+		// Assert
+		string?[] expectedNames = [expectedName];
+		Assert.That(functionMap.Select(entry => entry.DeminifiedMethodName), Is.EqualTo(expectedNames));
+	}
 }

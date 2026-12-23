@@ -175,4 +175,42 @@ public class SourceMapParserUnitTests
 		string[] expected = ["original.js"];
 		Assert.That(combinedMap.Sources, Is.EqualTo(expected));
 	}
+
+	[Test]
+	public void ParseSourceMap_SectionWithoutMap_EndsPreviousSection()
+	{
+		// Act
+		var output = UnitTestUtils.ParseSourceMap(/*lang=json,strict*/ """
+			{
+				"version": 3,
+				"sections": [
+					{ "offset": { "line": 0, "column": 0 }, "map": { "version": 3, "sources": ["a.js"], "names": [], "mappings": "AAAA" } },
+					{ "offset": { "line": 0, "column": 100 }, "url": "b.js.map" }
+				]
+			}
+			""");
+
+		// Assert
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(output.GetMappingEntryForGeneratedSourcePosition(new SourcePosition(0, 90))?.OriginalFileName, Is.EqualTo("a.js"));
+			Assert.That(output.GetMappingEntryForGeneratedSourcePosition(new SourcePosition(0, 150))?.OriginalFileName, Is.Null);
+		}
+	}
+
+	[TestCase(/*lang=json,strict*/ """{"version":3,"file":"b.js","sourceRoot":"src","sources":["a.js"],"names":[],"mappings":"AAAA"}""")]
+	[TestCase(/*lang=json,strict*/ """{"version":3,"file":"b.js","sections":[{"offset":{"line":0,"column":0},"map":{"version":3,"sourceRoot":"src","sources":["a.js"],"names":[],"mappings":"AAAA"}}]}""")]
+	public void ApplySourceMap_IntermediateMapHasSourceRoot_NextMapIsApplied(string intermediateMap)
+	{
+		// Arrange
+		var parentMap = UnitTestUtils.ParseSourceMap(/*lang=json,strict*/ """{"version":3,"file":"c.js","sources":["b.js"],"names":[],"mappings":"AAAA"}""");
+		var lastMap = UnitTestUtils.ParseSourceMap(/*lang=json,strict*/ """{"version":3,"file":"a.js","sources":["original.ts"],"names":[],"mappings":"AAAA"}""");
+
+		// Act
+		var combinedMap = parentMap.ApplySourceMap(UnitTestUtils.ParseSourceMap(intermediateMap)).ApplySourceMap(lastMap);
+
+		// Assert
+		string[] expected = ["original.ts"];
+		Assert.That(combinedMap.Sources, Is.EqualTo(expected));
+	}
 }
