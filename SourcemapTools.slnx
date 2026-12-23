@@ -3,6 +3,9 @@
     <File Path=".github/workflows/ci.yml" />
     <File Path=".github/workflows/publish.yml" />
   </Folder>
+  <Folder Name="/release-notes/">
+    <File Path="release-notes/5.0.0.md" />
+  </Folder>
   <Folder Name="/root/">
     <File Path=".editorconfig" />
     <File Path=".gitattributes" />
